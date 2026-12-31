@@ -8,6 +8,7 @@ import { Emitter } from '@adonisjs/core/events'
 import { Adapter, BaseModel as LucidModel, column as sqlColumn } from '@adonisjs/lucid/orm'
 
 import { createTestDatabase } from '../helpers.ts'
+import { toJsonApi } from '../../src/json_api/main.ts'
 import { BaseModel, column } from '../../src/orm/main.ts'
 import {
   loadMongo,
@@ -202,6 +203,24 @@ test.group('Hybrid | from SQL to MongoDB', () => {
     await loadMongo(second, 'posts')
     await second.save()
     assert.equal((await Company.findOrFail(second.id)).name, 'Changed')
+  })
+
+  test('serialize to JSON:API', async ({ assert, cleanup }) => {
+    const { first, second } = await setup({ cleanup })
+    const companies = [first, second]
+    await loadMongo(companies, 'posts')
+    const document = toJsonApi(companies)
+    const [resource, empty] = document.data as any[]
+
+    assert.equal(resource.type, 'companies')
+    assert.equal(resource.id, String(first.id))
+    assert.lengthOf(resource.relationships.posts.data, 2)
+    assert.notProperty(resource.attributes, 'posts')
+    assert.deepEqual(empty.relationships.posts.data, [])
+    assert.lengthOf(document.included!, 2)
+
+    const post = await Post.query().where('title', 'a').preload('company').firstOrFail()
+    assert.equal(toJsonApi(post).included![0].type, 'companies')
   })
 
   test('reject unknown relationships', async ({ assert, cleanup }) => {

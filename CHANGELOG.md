@@ -1,3 +1,11 @@
+## 4.0.0-beta.3 (2027-01-01)
+
+### Features
+
+* `toJsonApi` converts models to [JSON:API](https://jsonapi.org) documents, with `lucid-mongo/json_api` ([#124](https://github.com/duyluonglc/lucid-mongo/issues/124))
+
+
+
 ## 4.0.0-beta.2 (2027-01-01)
 
 ### Features

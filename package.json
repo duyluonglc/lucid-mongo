@@ -1,7 +1,7 @@
 {
   "name": "lucid-mongo",
   "description": "MongoDB ODM for AdonisJS with a Lucid-style API",
-  "version": "4.0.0-beta.2",
+  "version": "4.0.0-beta.3",
   "type": "module",
   "main": "./build/index.js",
   "engines": {
@@ -28,6 +28,7 @@
     "./commands": "./build/commands/main.js",
     "./commands/*": "./build/commands/*.js",
     "./database": "./build/src/database/main.js",
+    "./json_api": "./build/src/json_api/main.js",
     "./hybrid": "./build/src/hybrid/main.js",
     "./mql": "./build/src/mql/main.js",
     "./orm": "./build/src/orm/main.js",

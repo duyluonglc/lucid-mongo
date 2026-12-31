@@ -69,6 +69,12 @@ export class BaseModel extends ModelCore {
    * to the name of the collection
    */
   static morphType?: string
+
+  /**
+   * Type of the resource in a JSON:API document. Defaults to the name of the
+   * collection
+   */
+  static jsonApiType?: string
   static $hooks: Hooks<any>
 
   static override boot() {
