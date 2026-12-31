@@ -1,4 +1,4 @@
-## Unreleased
+## 4.0.0-beta.6 (2027-01-01)
 
 ### Features
 

@@ -1,7 +1,7 @@
 {
   "name": "lucid-mongo",
   "description": "MongoDB ODM for AdonisJS and Node.js, with a Lucid-style API",
-  "version": "4.0.0-beta.5",
+  "version": "4.0.0-beta.6",
   "type": "module",
   "main": "./build/index.js",
   "engines": {
