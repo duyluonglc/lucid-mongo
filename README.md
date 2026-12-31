@@ -3,8 +3,14 @@
 MongoDB ODM for AdonisJS 7, with an API similar to Lucid. It also works [without
 AdonisJS](./docs/standalone.md).
 
-> [!WARNING]
-> Version 4 is a complete rewrite, in beta. Install it with `npm install lucid-mongo@next`.
+```sh
+npm install lucid-mongo
+node ace configure lucid-mongo
+```
+
+> [!NOTE]
+> Version 4 is a complete rewrite. Applications made with AdonisJS 4 must stay on version 3:
+> `npm install lucid-mongo@3`.
 
 ```ts
 import type { ObjectId } from 'mongodb'
@@ -59,7 +65,7 @@ const users = await User.query()
 
 | AdonisJS | lucid-mongo | Branch    |
 | -------- | ----------- | --------- |
-| 7        | 4 (beta)    | `develop` |
+| 7        | 4           | `develop` |
 | 4        | 2, 3        | `3.x`     |
 | 3        | 1           | `1.x`     |
 

@@ -1,6 +1,10 @@
-## 4.0.0-beta.6 (2027-01-01)
+## 4.0.0 (2027-01-01)
 
-### Features
+Complete rewrite for AdonisJS 7, in TypeScript. It has the changes of all the betas below. Coming from
+version 3? Read the [upgrade guide](docs/upgrade-from-v3.md). Applications made with AdonisJS 4 must stay
+on version 3.
+
+### Features since 4.0.0-beta.5
 
 * `mongo:generate-models` writes the models of existing collections from their documents
 

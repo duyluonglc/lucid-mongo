@@ -4,7 +4,7 @@ The query builder and the models can be used in any Node.js application, like a 
 an application made with another framework.
 
 ```sh
-npm install lucid-mongo@next mongodb luxon
+npm install lucid-mongo mongodb luxon
 npm install -D @types/luxon
 ```
 

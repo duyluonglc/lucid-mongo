@@ -10,10 +10,8 @@
 
 ## Install
 
-Version 4 is in beta, and uses the `next` tag:
-
 ```sh
-npm install lucid-mongo@next
+npm install lucid-mongo
 node ace configure lucid-mongo
 ```
 
