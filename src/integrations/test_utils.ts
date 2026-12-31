@@ -5,7 +5,7 @@
 import type { ApplicationService } from '@adonisjs/core/types'
 
 import { MongoDatabase } from '../database/main.ts'
-import type { MongoConfig } from '../types/database.ts'
+import { truncateDatabase, wipeDatabase } from '../migration/main.ts'
 
 declare module '@adonisjs/core/test_utils' {
   export interface TestUtils {
@@ -43,45 +43,9 @@ export class MongoTestUtils {
     }
   }
 
-  async #connection() {
+  async #client() {
     const mongo = await this.app.container.make(MongoDatabase)
-    return mongo.connection(this.connectionName)
-  }
-
-  /**
-   * Collections and views of the database of the connection, without the ones
-   * of the server
-   */
-  async #collections() {
-    const connection = await this.#connection()
-    const collections = await connection.queryClient.execute(
-      { collection: '', operation: 'listCollections', command: {} },
-      () => connection.db.listCollections().toArray()
-    )
-
-    return collections.filter(({ name }) => !name.startsWith('system.'))
-  }
-
-  /**
-   * Collections that record the migrations
-   */
-  async #migrationCollections(): Promise<string[]> {
-    const connection = await this.#connection()
-    const config = this.app.config.get<MongoConfig | undefined>('mongodb')
-    const custom = (config?.connections[connection.name] as any)?.migrations?.collectionName
-
-    return ['adonis_schema', 'adonis_schema_lock', ...(custom ? [custom, `${custom}_lock`] : [])]
-  }
-
-  async #deleteDocuments() {
-    const connection = await this.#connection()
-    const kept = await this.#migrationCollections()
-
-    for (const { name, type } of await this.#collections()) {
-      if (type !== 'view' && !kept.includes(name)) {
-        await connection.from(name).delete()
-      }
-    }
+    return mongo.connection(this.connectionName).queryClient
   }
 
   /**
@@ -90,21 +54,16 @@ export class MongoTestUtils {
    */
   async truncate() {
     await this.#runCommand('mongo:migrate')
-    return () => this.#deleteDocuments()
+    return async () => {
+      await truncateDatabase(await this.#client())
+    }
   }
 
   /**
    * Drops all the collections and views of the database
    */
   async wipe(): Promise<void> {
-    const connection = await this.#connection()
-
-    for (const { name } of await this.#collections()) {
-      await connection.queryClient.execute(
-        { collection: name, operation: 'drop', command: {} },
-        () => connection.db.dropCollection(name)
-      )
-    }
+    await wipeDatabase(await this.#client())
   }
 
   async seed() {

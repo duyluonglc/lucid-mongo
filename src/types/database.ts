@@ -1,5 +1,7 @@
 import type { MongoClientOptions } from 'mongodb'
 
+import type { MigratorConfig, SeederConfig } from './migration.ts'
+
 /**
  * Config of a single connection
  */
@@ -24,6 +26,8 @@ export interface ConnectionConfig {
    * used by the query.
    */
   debug?: boolean
+  migrations?: MigratorConfig
+  seeders?: SeederConfig
 }
 
 /**

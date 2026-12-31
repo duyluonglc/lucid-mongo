@@ -1,0 +1,18 @@
+{{#var factoryName = generators.factoryName(entity.name)}}
+{{#var factoryFileName = generators.factoryFileName(entity.name)}}
+{{#var modelName = generators.modelName(entity.name)}}
+{{#var modelFileName = generators.modelFileName(entity.name)}}
+{{#var modelImportPath = generators.importPath('#models', entity.path, modelFileName.replace(/\.ts$/, ''))}}
+{{{
+  exports({
+    to: app.makePath('database/mongo_factories', entity.path, factoryFileName)
+  })
+}}}
+import factory from 'lucid-mongo/factories'
+import {{ modelName }} from '{{ modelImportPath }}'
+
+export const {{ factoryName }} = factory
+  .define({{ modelName }}, async ({ faker }) => {
+    return {}
+  })
+  .build()

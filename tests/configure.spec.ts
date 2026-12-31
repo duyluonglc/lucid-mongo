@@ -42,6 +42,7 @@ test.group('Configure', (group) => {
     command.assertSucceeded()
     await assert.fileContains('config/mongodb.ts', `url: env.get('MONGODB_URL')`)
     await assert.fileContains('adonisrc.ts', 'lucid-mongo/mongodb_provider')
+    await assert.fileContains('adonisrc.ts', 'lucid-mongo/commands')
     await assert.fileContains('.env', 'MONGODB_URL=mongodb://localhost:27017/')
     await assert.fileContains('start/env.ts', 'MONGODB_URL: Env.schema.string()')
   })

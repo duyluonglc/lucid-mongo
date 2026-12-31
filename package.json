@@ -20,6 +20,12 @@
     "./vine": "./build/src/integrations/vine.js",
     "./test_utils": "./build/src/integrations/test_utils.js",
     "./plugins/japa": "./build/src/integrations/japa.js",
+    "./schema": "./build/src/schema/main.js",
+    "./migration": "./build/src/migration/main.js",
+    "./seeders": "./build/src/seeders/main.js",
+    "./factories": "./build/src/factories/main.js",
+    "./commands": "./build/commands/main.js",
+    "./commands/*": "./build/commands/*.js",
     "./database": "./build/src/database/main.js",
     "./mql": "./build/src/mql/main.js",
     "./orm": "./build/src/orm/main.js",
@@ -36,7 +42,8 @@
     "quick:test": "node --enable-source-maps --import=@poppinss/ts-exec bin/test.ts",
     "precompile": "npm run lint && npm run clean",
     "compile": "tsc",
-    "postcompile": "npm run copy:templates",
+    "postcompile": "npm run copy:templates && npm run index:commands",
+    "index:commands": "adonis-kit index build/commands",
     "copy:templates": "copyfiles \"stubs/**/*.stub\" build",
     "build": "npm run compile",
     "prepack": "npm run build",
@@ -53,6 +60,7 @@
   "peerDependencies": {
     "@adonisjs/auth": "^10.0.0",
     "@adonisjs/core": "^7.0.0",
+    "@faker-js/faker": "^10.0.0",
     "@japa/runner": "^5.0.0",
     "@vinejs/vine": "^4.0.0",
     "luxon": "^3.4.4",
@@ -60,6 +68,9 @@
   },
   "peerDependenciesMeta": {
     "@adonisjs/auth": {
+      "optional": true
+    },
+    "@faker-js/faker": {
       "optional": true
     },
     "@japa/runner": {

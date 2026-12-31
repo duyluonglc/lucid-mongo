@@ -24,6 +24,7 @@ export async function configure(command: Configure) {
   })
 
   await codemods.updateRcFile((rcFile) => {
+    rcFile.addCommand('lucid-mongo/commands')
     rcFile.addProvider('lucid-mongo/mongodb_provider')
   })
 
