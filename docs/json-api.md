@@ -68,3 +68,6 @@ come from the request. The same goes for `include`: only preload the relationshi
 
 AdonisJS renders the errors as JSON:API when the client sends `Accept: application/vnd.api+json`,
 validation errors included.
+
+The API starter kit has a `force_json_response` middleware that replaces this header, so the errors are
+regular JSON. Remove it from `start/kernel.ts`, or make it keep the header of JSON:API.
