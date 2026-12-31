@@ -1,4 +1,4 @@
-## 4.0.0-beta.0 (unreleased)
+## 4.0.0-beta.0 (2027-01-01)
 
 Complete rewrite for AdonisJS 7, in TypeScript. See the [upgrade guide](docs/upgrade-from-v3.md).
 

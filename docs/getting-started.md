@@ -10,7 +10,7 @@
 
 ## Install
 
-The package is not on npm yet. Once published:
+Version 4 is in beta, and uses the `next` tag:
 
 ```sh
 npm install lucid-mongo@next
