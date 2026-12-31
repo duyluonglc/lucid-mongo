@@ -75,10 +75,25 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   protected lookups: LookupState = { stages: [], fields: [] }
 
   /**
+   * Stages that reduce the matching documents
+   */
+  protected groupStages: Document[] = []
+
+  /**
    * Stages that add computed fields to the results
    */
   protected computedStages: Document[] = []
   protected computedFields: string[] = []
+
+  /**
+   * Filters that apply no matter which conditions are added to the query
+   */
+  protected constraints: Document[] = []
+
+  /**
+   * Constraints that need a query to be evaluated
+   */
+  protected deferred: (() => Promise<Document>)[] = []
 
   constructor(
     readonly client: QueryClient,
@@ -113,6 +128,9 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     clone.debugQueries = this.debugQueries
     clone.modelName = this.modelName
     clone.lookups = { stages: [...this.lookups.stages], fields: [...this.lookups.fields] }
+    clone.groupStages = [...this.groupStages]
+    clone.constraints = [...this.constraints]
+    clone.deferred = [...this.deferred]
     clone.computedStages = [...this.computedStages]
     clone.computedFields = [...this.computedFields]
     return clone
@@ -302,7 +320,11 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   }
 
   protected get requiresPipeline() {
-    return this.lookups.stages.length > 0 || this.computedStages.length > 0
+    return (
+      this.lookups.stages.length > 0 ||
+      this.groupStages.length > 0 ||
+      this.computedStages.length > 0
+    )
   }
 
   protected readOptions(): Document {
@@ -345,6 +367,22 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     )
   }
 
+  override toFilter(): Document {
+    return mergeFilters([super.toFilter(), ...this.constraints])
+  }
+
+  /**
+   * Must be called before compiling a query that is going to be executed
+   */
+  protected async resolveDeferred(): Promise<void> {
+    const deferred = this.deferred
+    this.deferred = []
+
+    for (const callback of deferred) {
+      this.constraints.push(await callback())
+    }
+  }
+
   /**
    * Stages that filter the documents. The conditions that do not depend on a
    * relationship are evaluated first when possible, so they can use an index.
@@ -362,8 +400,9 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     const early = canSplit ? this.clauses.filter((clause) => !clause.usesLookup) : []
     const late = canSplit ? this.clauses.filter((clause) => clause.usesLookup) : this.clauses
 
-    if (early.length) {
-      stages.push({ $match: mergeFilters(early.map((clause) => clause.filter)) })
+    const earlyFilter = mergeFilters([...this.constraints, ...early.map(({ filter }) => filter)])
+    if (Object.keys(earlyFilter).length) {
+      stages.push({ $match: earlyFilter })
     }
 
     stages.push(...lookups)
@@ -375,7 +414,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   }
 
   protected toPipeline(): Document[] {
-    const stages = this.matchStages()
+    const stages = [...this.matchStages(), ...this.groupStages]
     const sortsComputed = this.sorts.some(([field]) => this.computedFields.includes(field))
 
     if (sortsComputed) {
@@ -437,22 +476,26 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     }
   }
 
-  protected openCursor(query: CompiledQuery) {
+  protected async openCursor(query: CompiledQuery) {
     const collection = this.client.collection(this.collectionName)
     const options = { ...query.options, ...this.session }
 
     return query.operation === 'find'
       ? collection.find(query.filter, options)
-      : collection.aggregate(query.pipeline, options)
+      : collection.aggregate(await this.client.adaptPipeline(query.pipeline), options)
   }
 
   /**
    * Fetches the documents as they are stored
    */
-  protected fetchDocuments(): Promise<Document[]> {
+  protected async fetchDocuments(): Promise<Document[]> {
+    await this.resolveDeferred()
     const query = this.toMQL()
     const { collection, operation, ...command } = query
-    return this.execute(operation, command, () => this.openCursor(query).toArray())
+    return this.execute(operation, command, async () => {
+      const cursor = await this.openCursor(query)
+      return cursor.toArray()
+    })
   }
 
   /**
@@ -540,10 +583,11 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
    */
   async *chunks(size: number): AsyncGenerator<Row[], void, void> {
     const chunkSize = toPositiveInteger('size', size, 1)
+    await this.resolveDeferred()
     const query = this.toMQL()
     query.options.batchSize ??= chunkSize
 
-    const cursor = this.openCursor(query)
+    const cursor = await this.openCursor(query)
     let documents: Document[] = []
 
     try {
@@ -567,6 +611,8 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
    * Counts the matching documents, honoring "limit" and "offset"
    */
   async count(): Promise<number> {
+    await this.resolveDeferred()
+
     if (this.lookups.stages.length) {
       const [result] = await this.aggregateMatches([{ $count: 'total' }], true)
       return result?.total ?? 0
@@ -599,13 +645,15 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   /**
    * Executes stages on the matching documents
    */
-  protected aggregateMatches(stages: Document[], applyRange = false): Promise<Document[]> {
-    const pipeline = [
+  protected async aggregateMatches(stages: Document[], applyRange = false): Promise<Document[]> {
+    await this.resolveDeferred()
+
+    const pipeline = await this.client.adaptPipeline([
       ...this.matchStages(),
       ...(applyRange && this.offsetValue ? [{ $skip: this.offsetValue }] : []),
       ...(applyRange && this.limitValue ? [{ $limit: this.limitValue }] : []),
       ...stages,
-    ]
+    ])
     const options = this.readOptions()
 
     return this.execute('aggregate', { pipeline, options }, () =>
@@ -643,6 +691,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
    */
   async distinct<Value = unknown>(field: string): Promise<Value[]> {
     const path = this.resolveField(field)
+    await this.resolveDeferred()
 
     if (this.lookups.stages.length) {
       const rows = await this.aggregateMatches([
@@ -748,13 +797,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
       [field]: { [direction === 1 ? '$gt' : '$lt']: values[index] },
     }))
 
-    const current = this.clauses
-    const usesLookup = this.usesLookup
-    this.clauses = []
-    if (current.length) {
-      this.addClause('and', FilterBuilder.compile(current), false, usesLookup)
-    }
-    this.addClause('and', { $or: alternatives })
+    this.constraints.push({ $or: alternatives })
   }
 
   #encodeCursor(document: Document): string {
@@ -787,10 +830,12 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   /**
    * Execution plan of the query
    */
-  explain(
+  async explain(
     verbosity: 'queryPlanner' | 'executionStats' | 'allPlansExecution' = 'queryPlanner'
   ): Promise<Document> {
-    return this.openCursor(this.toMQL()).explain(verbosity)
+    await this.resolveDeferred()
+    const cursor = await this.openCursor(this.toMQL())
+    return cursor.explain(verbosity)
   }
 
   insert(document: Document): Promise<InsertOneResult> {
@@ -836,6 +881,8 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
    * ids are fetched first in this case.
    */
   protected async writeFilter(): Promise<Document> {
+    await this.resolveDeferred()
+
     if (!this.lookups.stages.length) {
       return this.toFilter()
     }

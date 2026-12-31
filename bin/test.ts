@@ -9,7 +9,7 @@ configure({
   plugins: [
     assert(),
     expectTypeOf(),
-    fileSystem({ basePath: new URL('../tests/tmp/', import.meta.url) }),
+    fileSystem({ basePath: new URL(`../tests/tmp/${process.pid}/`, import.meta.url) }),
   ],
 })
 

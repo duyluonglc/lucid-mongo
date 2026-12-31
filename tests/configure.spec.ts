@@ -3,7 +3,10 @@ import { fileURLToPath } from 'node:url'
 import { IgnitorFactory } from '@adonisjs/core/factories'
 import Configure from '@adonisjs/core/commands/configure'
 
-const BASE_URL = new URL('./tmp/', import.meta.url)
+/**
+ * One folder for each process, so many of them can run in parallel
+ */
+const BASE_URL = new URL(`./tmp/${process.pid}/`, import.meta.url)
 
 test.group('Configure', (group) => {
   group.each.disableTimeout()
@@ -33,7 +36,7 @@ test.group('Configure', (group) => {
     const ace = await app.container.make('ace')
     ace.prompt.trap('Do you want to install the "mongodb" driver?').reject()
 
-    const command = await ace.create(Configure, ['../../index.ts'])
+    const command = await ace.create(Configure, ['../../../index.ts'])
     await command.exec()
 
     command.assertSucceeded()

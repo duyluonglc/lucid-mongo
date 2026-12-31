@@ -24,6 +24,30 @@ export interface OperationInfo {
   debug?: boolean
 }
 
+function rewriteLookup(stage: Document): Document {
+  if (!stage.$lookup?.pipeline) {
+    return stage
+  }
+
+  const { localField, foreignField, pipeline, ...lookup } = stage.$lookup
+  const stages = pipeline.map(rewriteLookup)
+  if (!localField) {
+    return { $lookup: { ...lookup, pipeline: stages } }
+  }
+
+  const localValues = {
+    $cond: [{ $isArray: '$$localValue' }, '$$localValue', ['$$localValue']],
+  }
+
+  return {
+    $lookup: {
+      ...lookup,
+      let: { ...lookup.let, localValue: { $ifNull: [`$${localField}`, null] } },
+      pipeline: [{ $match: { $expr: { $in: [`$${foreignField}`, localValues] } } }, ...stages],
+    },
+  }
+}
+
 /**
  * Executes operations on a connection. The one given by a transaction executes
  * them within the session of the transaction.
@@ -59,6 +83,19 @@ export class QueryClient {
    */
   from<Row extends Document = Document>(collection: string): QueryBuilder<Row> {
     return new QueryBuilder<Row>(this, collection)
+  }
+
+  /**
+   * MongoDB 4.4 does not support a "$lookup" that has both a "localField" and a
+   * "pipeline". Rewrites these stages for the servers that need it.
+   */
+  async adaptPipeline(pipeline: Document[]): Promise<Document[]> {
+    if (!pipeline.some((stage) => stage.$lookup?.localField && stage.$lookup.pipeline)) {
+      return pipeline
+    }
+
+    const [major] = await this.connection.serverVersion()
+    return major >= 5 ? pipeline : pipeline.map(rewriteLookup)
   }
 
   /**

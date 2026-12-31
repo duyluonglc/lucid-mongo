@@ -1,6 +1,7 @@
 import type { ApplicationService } from '@adonisjs/core/types'
 
 import { MongoDatabase, prettyPrint } from '../src/database/main.ts'
+import { BaseModel } from '../src/orm/base_model.ts'
 import type { MongoConfig } from '../src/types/database.ts'
 import type { MongoEventsList } from '../src/types/events.ts'
 
@@ -34,6 +35,10 @@ export default class MongodbProvider {
     })
 
     this.app.container.alias('mongo.db', MongoDatabase)
+  }
+
+  async boot() {
+    BaseModel.useDatabase(await this.app.container.make(MongoDatabase))
   }
 
   /**

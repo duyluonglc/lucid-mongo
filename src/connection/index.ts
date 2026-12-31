@@ -19,6 +19,7 @@ function databaseFromUrl(url: string): string | undefined {
  */
 export class Connection {
   #client?: MongoClient
+  #serverVersion?: Promise<number[]>
   readonly emitter: MongoEmitter
 
   /**
@@ -92,6 +93,22 @@ export class Connection {
   }
 
   /**
+   * Version of the server, like [8, 0, 4]
+   */
+  serverVersion(): Promise<number[]> {
+    this.#serverVersion ??= this.db
+      .admin()
+      .command({ buildInfo: 1 })
+      .then((info) => info.versionArray)
+      .catch((error) => {
+        this.#serverVersion = undefined
+        throw error
+      })
+
+    return this.#serverVersion!
+  }
+
+  /**
    * Connects right away. Calling this method is optional
    */
   async connect(): Promise<this> {
@@ -114,6 +131,7 @@ export class Connection {
     }
 
     this.#client = undefined
+    this.#serverVersion = undefined
     await client.close()
     await this.emitter.emit('mongo:connection:disconnect', this)
   }

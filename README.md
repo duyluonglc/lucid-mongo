@@ -50,8 +50,8 @@ Connections are opened by the first operation, and closed when the application t
 
 - [x] Connections, health check, `node ace configure`
 - [x] Query builder
-- [ ] Models, hooks, serialization, pagination
-- [ ] Relationships, including embedded documents
+- [x] Models, hooks, serialization, pagination
+- [x] Relationships, including embedded documents
 - [ ] Aggregation pipeline builder and all the MongoDB operators
 - [ ] Transactions, migrations, seeders and factories
 - [ ] Auth, VineJS rules and test helpers

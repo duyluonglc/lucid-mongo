@@ -16,6 +16,7 @@
   "exports": {
     ".": "./build/index.js",
     "./database": "./build/src/database/main.js",
+    "./orm": "./build/src/orm/main.js",
     "./mongodb_provider": "./build/providers/mongodb_provider.js",
     "./services/mongo": "./build/services/mongo.js",
     "./types/*": "./build/src/types/*.js"
@@ -37,12 +38,14 @@
     "services:down": "docker compose down"
   },
   "dependencies": {
+    "@poppinss/hooks": "^7.3.1",
     "@poppinss/macroable": "^1.1.2",
     "@poppinss/qs": "^6.15.0",
     "@poppinss/utils": "^7.1.2"
   },
   "peerDependencies": {
     "@adonisjs/core": "^7.0.0",
+    "luxon": "^3.4.4",
     "mongodb": "^7.10.0 || ^8.0.0"
   },
   "devDependencies": {
