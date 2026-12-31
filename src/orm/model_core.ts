@@ -3,7 +3,6 @@
  * (c) Harminder Virk <virk@adonisjs.com>, MIT license
  */
 
-import { ObjectId } from 'mongodb'
 import type { Document } from 'mongodb'
 import { defineStaticProperty } from '@poppinss/utils'
 
@@ -544,16 +543,4 @@ function createResolver(Model: typeof ModelCore): FieldResolver {
 function resolverOf(Model: typeof ModelCore): FieldResolver {
   Model.boot()
   return Model.$resolver
-}
-
-/**
- * Converts the hexadecimal representation of an ObjectId. Other values are kept,
- * so that looking for an invalid id finds nothing.
- */
-export function toObjectId(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map(toObjectId)
-  }
-
-  return typeof value === 'string' && /^[a-f\d]{24}$/i.test(value) ? new ObjectId(value) : value
 }

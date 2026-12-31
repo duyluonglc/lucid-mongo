@@ -19,3 +19,10 @@ services:
       interval: 2s
       timeout: 10s
       retries: 30
+
+  # Server with MongoDB Search. Start it with "--profile search"
+  search:
+    image: mongodb/mongodb-atlas-local:8.0
+    profiles: ['search']
+    ports:
+      - '127.0.0.1:${MONGO_SEARCH_PORT:-27020}:27017'

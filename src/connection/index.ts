@@ -1,6 +1,7 @@
 import { MongoClient, type Collection, type Db, type Document } from 'mongodb'
 
 import * as errors from '../errors.ts'
+import { FileBucket } from '../gridfs/file_bucket.ts'
 import { QueryClient } from '../client/query_client.ts'
 import type { MongoEmitter } from '../types/events.ts'
 import type { ConnectionConfig } from '../types/database.ts'
@@ -83,6 +84,13 @@ export class Connection {
    */
   from<Row extends Document = Document>(collection: string) {
     return this.queryClient.from<Row>(collection)
+  }
+
+  /**
+   * Files stored with GridFS
+   */
+  bucket(name?: string): FileBucket {
+    return new FileBucket(this, name)
   }
 
   /**

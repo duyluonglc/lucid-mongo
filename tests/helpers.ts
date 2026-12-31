@@ -36,7 +36,10 @@ export function createEmitter() {
  * Database dropped at the end of the test. Reported queries are collected in
  * the "queries" array
  */
-export function createTestDatabase({ cleanup }: Pick<TestContext, 'cleanup'>) {
+export function createTestDatabase(
+  { cleanup }: Pick<TestContext, 'cleanup'>,
+  url: string = MONGO_URL
+) {
   const queries: MongoQueryEvent[] = []
   const emitter: MongoEmitter = {
     async emit(event, data) {
@@ -50,7 +53,7 @@ export function createTestDatabase({ cleanup }: Pick<TestContext, 'cleanup'>) {
     {
       connection: 'primary',
       connections: {
-        primary: { url: MONGO_URL, database: `lucid_mongo_${new ObjectId()}`, debug: true },
+        primary: { url, database: `lucid_mongo_${new ObjectId()}`, debug: true },
       },
     },
     emitter

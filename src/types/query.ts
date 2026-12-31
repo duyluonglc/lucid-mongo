@@ -7,6 +7,8 @@ import type {
   WriteConcern,
 } from 'mongodb'
 
+import type { FilterBuilder } from '../query/filter_builder.ts'
+
 /**
  * Operators accepted by the "where" methods
  */
@@ -75,6 +77,39 @@ export interface QueryOptions {
 export type CompiledQuery =
   | { collection: string; operation: 'find'; filter: Document; options: Document }
   | { collection: string; operation: 'aggregate'; pipeline: Document[]; options: Document }
+
+export interface SearchOptions {
+  /**
+   * Name of the search index. The server uses "default" when it is missing
+   */
+  index?: string
+
+  /**
+   * Field that receives the score. Use false to leave it out
+   */
+  scoreAs?: string | false
+  [option: string]: unknown
+}
+
+export interface VectorSearchOptions {
+  /**
+   * Defaults to the name of the field followed by "_vector"
+   */
+  index?: string
+  limit: number
+
+  /**
+   * Number of vectors to compare. Defaults to twenty times the limit
+   */
+  numCandidates?: number
+
+  /**
+   * Compare all the vectors. It is slower, and gives the exact result
+   */
+  exact?: boolean
+  filter?: (query: FilterBuilder) => void
+  scoreAs?: string | false
+}
 
 export interface CursorPage<Row> {
   data: Row[]

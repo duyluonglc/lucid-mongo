@@ -12,6 +12,7 @@ import { diffValues } from './values.ts'
 import { keyOf } from './relations/relation.ts'
 import { ModelCore } from './model_core.ts'
 import { Preloader } from './preloader.ts'
+import { ModelChangeStream, type WatchOptions } from '../change_stream/main.ts'
 import type { MongoDatabase } from '../database/main.ts'
 import type { QueryClient } from '../client/query_client.ts'
 import { TransactionClient } from '../client/transaction_client.ts'
@@ -114,6 +115,17 @@ export class BaseModel extends ModelCore {
   ): Collection<Schema> {
     this.boot()
     return this.$client(options).collection<Schema>(this.collection)
+  }
+
+  /**
+   * Listens to the changes made to the documents
+   */
+  static watch<Model extends ModelClass>(
+    this: Model,
+    options?: WatchOptions
+  ): ModelChangeStream<Model> {
+    this.boot()
+    return new ModelChangeStream(this, options)
   }
 
   static query<Model extends ModelClass>(

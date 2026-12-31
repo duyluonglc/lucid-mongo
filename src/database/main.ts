@@ -15,6 +15,8 @@ export { UpdateBuilder } from '../query/update_builder.ts'
 export { QueryBuilder } from '../query/query_builder.ts'
 export { SimplePaginator } from '../query/simple_paginator.ts'
 export { prettyPrint } from '../query/pretty_print.ts'
+export { FileBucket } from '../gridfs/file_bucket.ts'
+export { ModelChangeStream } from '../change_stream/main.ts'
 export { MongoCheck } from './checks/mongo_check.ts'
 
 /**
@@ -57,6 +59,13 @@ export class MongoDatabase {
    */
   from<Row extends Document = Document>(collection: string) {
     return this.connection().from<Row>(collection)
+  }
+
+  /**
+   * Files of the default connection
+   */
+  bucket(name?: string) {
+    return this.connection().bucket(name)
   }
 
   /**

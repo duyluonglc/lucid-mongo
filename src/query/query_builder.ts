@@ -20,6 +20,8 @@ import type {
   CursorPage,
   FieldResolver,
   QueryOptions,
+  SearchOptions,
+  VectorSearchOptions,
   SortDirection,
 } from '../types/query.ts'
 
@@ -75,6 +77,11 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   protected lookups: LookupState = { stages: [], fields: [] }
 
   /**
+   * Stages that must be the first ones, like a search
+   */
+  protected sourceStages: Document[] = []
+
+  /**
    * Stages that reduce the matching documents
    */
   protected groupStages: Document[] = []
@@ -128,6 +135,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     clone.debugQueries = this.debugQueries
     clone.modelName = this.modelName
     clone.lookups = { stages: [...this.lookups.stages], fields: [...this.lookups.fields] }
+    clone.sourceStages = [...this.sourceStages]
     clone.groupStages = [...this.groupStages]
     clone.constraints = [...this.constraints]
     clone.deferred = [...this.deferred]
@@ -263,6 +271,63 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     return this.limit(perPage).offset((pageNumber - 1) * perPage)
   }
 
+  protected addSearch(stage: Document, scoreAs: string | false, meta: string): this {
+    if (this.sourceStages.length) {
+      throw new errors.E_INVALID_MONGO_QUERY(['A query supports a single search'])
+    }
+
+    this.sourceStages.push(stage)
+    if (scoreAs) {
+      this.sourceStages.push({ $set: { [scoreAs]: { $meta: meta } } })
+      this.computedFields.push(scoreAs)
+    }
+    return this
+  }
+
+  /**
+   * Full-text search, with a search index. The results are sorted by relevance,
+   * and their score is stored in the field "score". The operators are the ones of
+   * MongoDB, and the field names are the ones of the database:
+   *
+   *   query.search({ text: { path: 'title', query: 'coffee' } })
+   *
+   * Requires MongoDB Atlas, or a deployment with MongoDB Search.
+   */
+  search(operator: Document, { index, scoreAs = 'score', ...options }: SearchOptions = {}): this {
+    const stage = { $search: { ...(index && { index }), ...operator, ...options } }
+    return this.addSearch(stage, scoreAs, 'searchScore')
+  }
+
+  /**
+   * Finds the documents with the closest vectors, with a vector search index.
+   * The other conditions of the query are applied to the results. Use "filter" to
+   * apply them before the search, which requires fields declared by the index.
+   *
+   * Requires MongoDB Atlas, or a deployment with MongoDB Search.
+   */
+  vectorSearch(
+    field: string,
+    vector: readonly number[],
+    { index, limit, numCandidates, exact, filter, scoreAs = 'score' }: VectorSearchOptions
+  ): this {
+    const path = this.resolveField(field)
+    const builder = new FilterBuilder(this.resolver)
+    filter?.(builder)
+    const conditions = builder.toFilter()
+
+    const stage = {
+      $vectorSearch: {
+        index: index ?? `${path}_vector`,
+        path,
+        queryVector: Array.from(vector),
+        limit: toPositiveInteger('limit', limit, 1),
+        ...(exact ? { exact } : { numCandidates: numCandidates ?? limit * 20 }),
+        ...(Object.keys(conditions).length && { filter: conditions }),
+      },
+    }
+    return this.addSearch(stage, scoreAs, 'vectorSearchScore')
+  }
+
   /**
    * Merges options forwarded to the driver
    */
@@ -319,11 +384,16 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     return this.client.session && { session: this.client.session }
   }
 
+  /**
+   * True when a filter is not enough to find the documents
+   */
+  protected get filterRequiresPipeline() {
+    return this.lookups.stages.length > 0 || this.sourceStages.length > 0
+  }
+
   protected get requiresPipeline() {
     return (
-      this.lookups.stages.length > 0 ||
-      this.groupStages.length > 0 ||
-      this.computedStages.length > 0
+      this.filterRequiresPipeline || this.groupStages.length > 0 || this.computedStages.length > 0
     )
   }
 
@@ -388,12 +458,12 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
    * relationship are evaluated first when possible, so they can use an index.
    */
   protected matchStages(): Document[] {
-    const stages: Document[] = []
+    const stages: Document[] = [...this.sourceStages]
     const { stages: lookups, fields } = this.lookups
 
     if (!lookups.length) {
       const filter = this.toFilter()
-      return Object.keys(filter).length ? [{ $match: filter }] : []
+      return Object.keys(filter).length ? [...stages, { $match: filter }] : stages
     }
 
     const canSplit = this.clauses.every((clause, index) => index === 0 || clause.boolean === 'and')
@@ -613,7 +683,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   async count(): Promise<number> {
     await this.resolveDeferred()
 
-    if (this.lookups.stages.length) {
+    if (this.filterRequiresPipeline) {
       const [result] = await this.aggregateMatches([{ $count: 'total' }], true)
       return result?.total ?? 0
     }
@@ -693,7 +763,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     const path = this.resolveField(field)
     await this.resolveDeferred()
 
-    if (this.lookups.stages.length) {
+    if (this.filterRequiresPipeline) {
       const rows = await this.aggregateMatches([
         { $unwind: `$${path}` },
         { $group: { _id: `$${path}` } },
@@ -883,7 +953,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   protected async writeFilter(): Promise<Document> {
     await this.resolveDeferred()
 
-    if (!this.lookups.stages.length) {
+    if (!this.filterRequiresPipeline) {
       return this.toFilter()
     }
 
