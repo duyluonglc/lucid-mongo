@@ -1,6 +1,16 @@
 # Contributing
 
-In favor of active development we accept contributions from everyone. You can contribute by submitting a bug, creating pull requests or even by improving documentation.
+Requirements: Node.js 24 and Docker.
 
-Below is the guide to be followed strictly before submitting your pull requests.
-http://adonisjs.com/docs/contributing
+```sh
+npm install
+npm run services:up   # MongoDB replica set on port 27018
+npm run quick:test    # tests only
+npm test              # tests and coverage
+npm run lint
+npm run typecheck
+npm run services:down
+```
+
+Use `MONGO_VERSION=7 npm run services:up` to test against another version of the server, and
+`MONGO_PORT` to use another port.

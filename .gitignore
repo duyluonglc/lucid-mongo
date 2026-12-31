@@ -1,9 +1,9 @@
-coverage
 node_modules
+build
+coverage
+tmp
 .DS_Store
-npm-debug.log
 .idea
-out
-.nyc_output
-test/tmp
-test/functional/database
+.vscode
+*.log
+tests/tmp

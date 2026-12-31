@@ -1,0 +1,21 @@
+# MongoDB for the test suite. It runs as a single node replica set, because
+# transactions and change streams do not work on a standalone server.
+services:
+  mongo:
+    image: mongo:${MONGO_VERSION:-8}
+    command: ['--replSet', 'rs0', '--bind_ip_all', '--port', '${MONGO_PORT:-27018}']
+    ports:
+      - '127.0.0.1:${MONGO_PORT:-27018}:${MONGO_PORT:-27018}'
+    tmpfs:
+      - /data/db
+    healthcheck:
+      # Server 4.4 ships the old "mongo" shell, whose rs.status() returns "ok: 0"
+      # instead of throwing when the replica set is not initiated
+      test: >-
+        $$(command -v mongosh || command -v mongo) --port ${MONGO_PORT:-27018} --quiet --eval
+        "var ok = 0; try { ok = rs.status().ok } catch (e) {};
+        if (!ok) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:${MONGO_PORT:-27018}' }] }) };
+        if (!db.hello().isWritablePrimary) { quit(1) }"
+      interval: 2s
+      timeout: 10s
+      retries: 30

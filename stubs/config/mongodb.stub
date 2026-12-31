@@ -1,0 +1,29 @@
+{{{
+  exports({ to: app.configPath('mongodb.ts') })
+}}}
+import env from '#start/env'
+import { defineConfig } from 'lucid-mongo'
+
+const mongoConfig = defineConfig({
+  /**
+   * Connection used when no connection name is given.
+   */
+  connection: 'mongodb',
+
+  connections: {
+    mongodb: {
+      /**
+       * Both mongodb:// and mongodb+srv:// URLs are supported. The database
+       * name is read from the URL, unless "database" is defined.
+       */
+      url: env.get('MONGODB_URL'),
+
+      /**
+       * Options accepted by the MongoClient of the official driver.
+       */
+      options: {},
+    },
+  },
+})
+
+export default mongoConfig
