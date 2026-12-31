@@ -1,7 +1,7 @@
 import { BaseCheck, Result } from '@adonisjs/core/health'
 import type { HealthCheckResult } from '@adonisjs/core/types/health'
 
-import type { Connection } from '../../connection/index.ts'
+import type { Connection } from '../connection/index.ts'
 
 /**
  * Health check that pings the database server

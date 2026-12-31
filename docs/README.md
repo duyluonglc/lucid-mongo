@@ -1,6 +1,6 @@
 # lucid-mongo documentation
 
-MongoDB ODM for AdonisJS 7, with an API close to Lucid.
+MongoDB ODM for AdonisJS 7, with an API close to Lucid. It also works [without AdonisJS](standalone.md).
 
 ## Guides
 
@@ -18,6 +18,7 @@ MongoDB ODM for AdonisJS 7, with an API close to Lucid.
 - [Sessions, cache, locks and rate limits](stores.md)
 - [Validation](validation.md)
 - [Testing](testing.md)
+- [Without AdonisJS](standalone.md)
 
 ## Database tooling
 

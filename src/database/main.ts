@@ -2,9 +2,10 @@ import type { Collection, Document } from 'mongodb'
 
 import * as errors from '../errors.ts'
 import type { Connection } from '../connection/index.ts'
-import type { MongoEmitter } from '../types/events.ts'
+import type { MongoEmitter, MongoEventsList } from '../types/events.ts'
 import type { MongoConfig } from '../types/database.ts'
 import { ConnectionManager } from '../connection/manager.ts'
+import { prettyPrint } from '../query/pretty_print.ts'
 
 export { Connection } from '../connection/index.ts'
 export { ConnectionManager } from '../connection/manager.ts'
@@ -19,7 +20,20 @@ export { SimplePaginator } from '../query/simple_paginator.ts'
 export { prettyPrint } from '../query/pretty_print.ts'
 export { FileBucket } from '../gridfs/file_bucket.ts'
 export { ModelChangeStream } from '../change_stream/main.ts'
-export { MongoCheck } from './checks/mongo_check.ts'
+
+/**
+ * Used outside of AdonisJS, when no emitter is given. The provider prints the
+ * queries of the applications
+ */
+function createDefaultEmitter(config: MongoConfig): MongoEmitter {
+  return {
+    emit(event, data) {
+      if (event === 'mongo:query' && config.prettyPrintDebugQueries) {
+        prettyPrint(data as MongoEventsList['mongo:query'])
+      }
+    },
+  }
+}
 
 /**
  * Entry point to the configured MongoDB connections
@@ -30,7 +44,7 @@ export class MongoDatabase {
 
   constructor(
     readonly config: MongoConfig,
-    emitter: MongoEmitter
+    emitter: MongoEmitter = createDefaultEmitter(config)
   ) {
     if (!config?.connection || !config.connections) {
       throw new errors.E_INVALID_MONGO_CONFIG([

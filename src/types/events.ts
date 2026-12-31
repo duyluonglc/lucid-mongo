@@ -12,8 +12,9 @@ export interface MongoEventsList {
 }
 
 /**
- * The part of the AdonisJS emitter needed by the package
+ * The part of the AdonisJS emitter needed by the package. The EventEmitter of
+ * Node.js is accepted too
  */
 export interface MongoEmitter {
-  emit<Name extends keyof MongoEventsList>(event: Name, data: MongoEventsList[Name]): Promise<void>
+  emit<Name extends keyof MongoEventsList>(event: Name, data: MongoEventsList[Name]): unknown
 }

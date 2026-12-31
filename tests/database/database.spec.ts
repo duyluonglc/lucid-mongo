@@ -1,8 +1,10 @@
+import { EventEmitter } from 'node:events'
 import { test } from '@japa/runner'
 import { ObjectId } from 'mongodb'
 
 import { defineConfig } from '../../src/define_config.ts'
-import { MongoCheck, MongoDatabase } from '../../src/database/main.ts'
+import { MongoCheck } from '../../src/health/main.ts'
+import { MongoDatabase } from '../../src/database/main.ts'
 import { createEmitter, MONGO_URL, UNREACHABLE_URL } from '../helpers.ts'
 
 function createDatabase() {
@@ -54,6 +56,43 @@ test.group('MongoDatabase', () => {
       _id: insertedId,
       email: 'foo@example.com',
     })
+  })
+
+  test('work without an emitter', async ({ assert, cleanup }) => {
+    const lines: string[] = []
+    const { log } = console
+    console.log = (line) => lines.push(line)
+    cleanup(() => {
+      console.log = log
+    })
+
+    for (const prettyPrintDebugQueries of [true, false]) {
+      const mongo = new MongoDatabase({
+        connection: 'primary',
+        prettyPrintDebugQueries,
+        connections: { primary: { url: MONGO_URL, debug: true } },
+      })
+      cleanup(() => mongo.close())
+      await mongo.from('missing')
+    }
+
+    assert.lengthOf(lines, 1)
+    assert.match(lines[0], /^\[primary\] missing\./)
+  })
+
+  test('accept the emitter of Node.js', async ({ assert, cleanup }) => {
+    const emitter = new EventEmitter()
+    const collections: string[] = []
+    emitter.on('mongo:query', (query) => collections.push(query.collection))
+
+    const mongo = new MongoDatabase(
+      { connection: 'primary', connections: { primary: { url: MONGO_URL, debug: true } } },
+      emitter
+    )
+    cleanup(() => mongo.close())
+    await mongo.from('missing')
+
+    assert.deepEqual(collections, ['missing'])
   })
 
   test('run on a server that supports transactions', async ({ assert, cleanup }) => {

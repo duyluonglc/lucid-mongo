@@ -3,7 +3,7 @@
 ## Requirements
 
 - Node.js 24 or later
-- AdonisJS 7
+- AdonisJS 7. The models also work [without AdonisJS](standalone.md)
 - The `mongodb` driver 7.10 or later, or 8
 - MongoDB server 4.4 or later
 - A replica set for [transactions](transactions.md) and change streams. A single node is enough
@@ -137,7 +137,7 @@ emitter.on('mongo:connection:error', ([error, connection]) => {
 ```ts
 // start/health.ts
 import { HealthChecks } from '@adonisjs/core/health'
-import { MongoCheck } from 'lucid-mongo/database'
+import { MongoCheck } from 'lucid-mongo/health'
 import mongo from 'lucid-mongo/services/mongo'
 
 export const healthChecks = new HealthChecks().register([new MongoCheck(mongo.connection())])
@@ -158,4 +158,5 @@ Both packages can be installed in one application. Names do not collide:
 | Validation rules | `unique`, `exists` | `mongoUnique`, `mongoExists` |
 | REPL | `loadDb()`, `loadModels()` | `loadMongo()`, `loadMongoModels()` |
 
-Each model extends the `BaseModel` of one package. There are no relationships between the two.
+Each model extends the `BaseModel` of one package. See [relationships with
+Lucid](hybrid.md) to connect the two.

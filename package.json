@@ -1,7 +1,7 @@
 {
   "name": "lucid-mongo",
-  "description": "MongoDB ODM for AdonisJS with a Lucid-style API",
-  "version": "4.0.0-beta.4",
+  "description": "MongoDB ODM for AdonisJS and Node.js, with a Lucid-style API",
+  "version": "4.0.0-beta.5",
   "type": "module",
   "main": "./build/index.js",
   "engines": {
@@ -28,6 +28,7 @@
     "./commands": "./build/commands/main.js",
     "./commands/*": "./build/commands/*.js",
     "./database": "./build/src/database/main.js",
+    "./health": "./build/src/health/main.js",
     "./json_api": "./build/src/json_api/main.js",
     "./hybrid": "./build/src/hybrid/main.js",
     "./mql": "./build/src/mql/main.js",
@@ -54,6 +55,7 @@
     "copy:templates": "copyfiles \"stubs/**/*.stub\" build",
     "build": "npm run compile",
     "prepack": "npm run build",
+    "test:standalone": "node --import=@poppinss/ts-exec scripts/test_standalone.ts",
     "generate:mql": "node --import=@poppinss/ts-exec scripts/generate_mql.ts",
     "services:up": "docker compose up -d --wait",
     "services:down": "docker compose down --volumes"
@@ -84,6 +86,9 @@
       "optional": true
     },
     "@adonisjs/cache": {
+      "optional": true
+    },
+    "@adonisjs/core": {
       "optional": true
     },
     "@adonisjs/limiter": {

@@ -1,3 +1,16 @@
+## 4.0.0-beta.5 (2027-01-01)
+
+### Breaking Changes
+
+* `MongoCheck` is imported from `lucid-mongo/health`, instead of `lucid-mongo/database`
+
+### Features
+
+* The models and the query builder work without AdonisJS. `@adonisjs/core` is an optional peer dependency
+* The emitter of `MongoDatabase` is optional, and can be the `EventEmitter` of Node.js
+
+
+
 ## 4.0.0-beta.4 (2027-01-01)
 
 Fixes found by upgrading a copy of a real version 3 database.

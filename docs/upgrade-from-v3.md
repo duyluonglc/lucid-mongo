@@ -269,7 +269,7 @@ Relationship options are attribute names, not field names.
 | `unique:users` validator | [`mongoUnique`](validation.md) |
 | `Factory.blueprint` | [model factories](factories.md) |
 | seeds, `this.create('users', ...)` migrations | [schema and migrations](migrations.md) |
-| standalone use | not supported, AdonisJS 7 only |
+| standalone use | [without AdonisJS](standalone.md) |
 
 Passwords hashed with bcrypt by AdonisJS 4 (`$2a$`, `$2b$`) can be verified by the `bcrypt` driver of
 `@adonisjs/hash`, which needs the `bcrypt` package. The default `scrypt` driver rejects them, so use

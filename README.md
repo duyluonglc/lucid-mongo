@@ -1,6 +1,7 @@
 # lucid-mongo
 
-MongoDB ODM for AdonisJS 7, with an API similar to Lucid.
+MongoDB ODM for AdonisJS 7, with an API similar to Lucid. It also works [without
+AdonisJS](./docs/standalone.md).
 
 > [!WARNING]
 > Version 4 is a complete rewrite, in beta. Install it with `npm install lucid-mongo@next`.
@@ -51,7 +52,7 @@ const users = await User.query()
 
 ## Requirements
 
-- Node.js 24, AdonisJS 7
+- Node.js 24, and AdonisJS 7 unless you use it [standalone](./docs/standalone.md)
 - `mongodb` driver 7.10 or later, or 8
 - MongoDB server 4.4 or later. Transactions and change streams need a replica set
 
