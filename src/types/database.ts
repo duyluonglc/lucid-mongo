@@ -18,6 +18,12 @@ export interface ConnectionConfig {
    * Options given to the MongoClient as they are
    */
   options?: MongoClientOptions
+
+  /**
+   * Emit the "mongo:query" event for every query. The event contains the values
+   * used by the query.
+   */
+  debug?: boolean
 }
 
 /**
@@ -29,4 +35,9 @@ export interface MongoConfig {
    */
   connection: string
   connections: Record<string, ConnectionConfig>
+
+  /**
+   * Print the queries of the connections with the "debug" flag
+   */
+  prettyPrintDebugQueries?: boolean
 }

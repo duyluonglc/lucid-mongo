@@ -37,6 +37,8 @@
     "services:down": "docker compose down"
   },
   "dependencies": {
+    "@poppinss/macroable": "^1.1.2",
+    "@poppinss/qs": "^6.15.0",
     "@poppinss/utils": "^7.1.2"
   },
   "peerDependencies": {
@@ -54,11 +56,13 @@
     "@japa/file-system": "^3.0.0",
     "@japa/runner": "^5.4.0",
     "@poppinss/ts-exec": "^1.5.2",
+    "@types/luxon": "^3.7.6",
     "@types/node": "^24.0.0",
     "c8": "^12.0.0",
     "copyfiles": "^2.4.1",
     "del-cli": "^8.0.1",
     "eslint": "^10.15.0",
+    "luxon": "^3.7.2",
     "mongodb": "^8.0.0",
     "prettier": "^3.10.1",
     "typescript": "^6.0.3"

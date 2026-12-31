@@ -1,6 +1,6 @@
 import type { ApplicationService } from '@adonisjs/core/types'
 
-import { MongoDatabase } from '../src/database/main.ts'
+import { MongoDatabase, prettyPrint } from '../src/database/main.ts'
 import type { MongoConfig } from '../src/types/database.ts'
 import type { MongoEventsList } from '../src/types/events.ts'
 
@@ -24,7 +24,12 @@ export default class MongodbProvider {
   register() {
     this.app.container.singleton(MongoDatabase, async (resolver) => {
       const emitter = await resolver.make('emitter')
-      this.#database = new MongoDatabase(this.app.config.get<MongoConfig>('mongodb'), emitter)
+      const config = this.app.config.get<MongoConfig>('mongodb')
+      this.#database = new MongoDatabase(config, emitter)
+
+      if (config.prettyPrintDebugQueries) {
+        emitter.on('mongo:query', prettyPrint)
+      }
       return this.#database
     })
 

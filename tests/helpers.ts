@@ -1,4 +1,10 @@
+import { ObjectId } from 'mongodb'
+import type { Document } from 'mongodb'
+import type { TestContext } from '@japa/runner/core'
+
+import { MongoDatabase } from '../src/database/main.ts'
 import type { MongoEmitter } from '../src/types/events.ts'
+import type { MongoQueryEvent } from '../src/types/query.ts'
 
 /**
  * Matches the "compose.yml" file. The server is a single node replica set
@@ -24,4 +30,43 @@ export function createEmitter() {
   }
 
   return { emitter, events }
+}
+
+/**
+ * Database dropped at the end of the test. Reported queries are collected in
+ * the "queries" array
+ */
+export function createTestDatabase({ cleanup }: Pick<TestContext, 'cleanup'>) {
+  const queries: MongoQueryEvent[] = []
+  const emitter: MongoEmitter = {
+    async emit(event, data) {
+      if (event === 'mongo:query') {
+        queries.push(data as MongoQueryEvent)
+      }
+    },
+  }
+
+  const mongo = new MongoDatabase(
+    {
+      connection: 'primary',
+      connections: {
+        primary: { url: MONGO_URL, database: `lucid_mongo_${new ObjectId()}`, debug: true },
+      },
+    },
+    emitter
+  )
+
+  cleanup(async () => {
+    await mongo.connection().db.dropDatabase()
+    await mongo.close()
+  })
+
+  return { mongo, queries }
+}
+
+/**
+ * Removes the "_id" to compare documents
+ */
+export function withoutId(documents: Document[]) {
+  return documents.map(({ _id, ...document }) => document)
 }

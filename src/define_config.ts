@@ -6,6 +6,7 @@ import type { ConnectionConfig, MongoConfig } from './types/database.ts'
 export function defineConfig<Connections extends Record<string, ConnectionConfig>>(config: {
   connection: NoInfer<Extract<keyof Connections, string>>
   connections: Connections
+  prettyPrintDebugQueries?: boolean
 }): MongoConfig {
   return config
 }

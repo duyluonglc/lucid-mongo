@@ -1,6 +1,7 @@
-import { MongoClient, type Db } from 'mongodb'
+import { MongoClient, type Collection, type Db, type Document } from 'mongodb'
 
 import * as errors from '../errors.ts'
+import { QueryClient } from '../client/query_client.ts'
 import type { MongoEmitter } from '../types/events.ts'
 import type { ConnectionConfig } from '../types/database.ts'
 
@@ -18,7 +19,12 @@ function databaseFromUrl(url: string): string | undefined {
  */
 export class Connection {
   #client?: MongoClient
-  #emitter: MongoEmitter
+  readonly emitter: MongoEmitter
+
+  /**
+   * Executes queries outside of a transaction
+   */
+  readonly queryClient: QueryClient
 
   /**
    * Name of the database used by the connection
@@ -40,7 +46,8 @@ export class Connection {
     }
 
     this.databaseName = databaseName
-    this.#emitter = emitter
+    this.emitter = emitter
+    this.queryClient = new QueryClient(this)
   }
 
   /**
@@ -50,7 +57,7 @@ export class Connection {
   get client(): MongoClient {
     if (!this.#client) {
       this.#client = new MongoClient(this.config.url, this.config.options)
-      this.#client.on('open', () => void this.#emitter.emit('mongo:connection:connect', this))
+      this.#client.on('open', () => void this.emitter.emit('mongo:connection:connect', this))
     }
 
     return this.#client
@@ -64,6 +71,27 @@ export class Connection {
   }
 
   /**
+   * Collection of the official driver
+   */
+  collection<Schema extends Document = Document>(name: string): Collection<Schema> {
+    return this.db.collection<Schema>(name)
+  }
+
+  /**
+   * Query builder for a collection
+   */
+  from<Row extends Document = Document>(collection: string) {
+    return this.queryClient.from<Row>(collection)
+  }
+
+  /**
+   * See "QueryClient.transaction"
+   */
+  get transaction(): QueryClient['transaction'] {
+    return this.queryClient.transaction.bind(this.queryClient) as QueryClient['transaction']
+  }
+
+  /**
    * Connects right away. Calling this method is optional
    */
   async connect(): Promise<this> {
@@ -71,7 +99,7 @@ export class Connection {
       await this.client.connect()
       return this
     } catch (error) {
-      await this.#emitter.emit('mongo:connection:error', [error as Error, this])
+      await this.emitter.emit('mongo:connection:error', [error as Error, this])
       throw error
     }
   }
@@ -87,6 +115,6 @@ export class Connection {
 
     this.#client = undefined
     await client.close()
-    await this.#emitter.emit('mongo:connection:disconnect', this)
+    await this.emitter.emit('mongo:connection:disconnect', this)
   }
 }

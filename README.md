@@ -49,7 +49,7 @@ Connections are opened by the first operation, and closed when the application t
 ## Roadmap
 
 - [x] Connections, health check, `node ace configure`
-- [ ] Query builder
+- [x] Query builder
 - [ ] Models, hooks, serialization, pagination
 - [ ] Relationships, including embedded documents
 - [ ] Aggregation pipeline builder and all the MongoDB operators

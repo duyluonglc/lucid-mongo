@@ -8,6 +8,13 @@ import { ConnectionManager } from '../connection/manager.ts'
 
 export { Connection } from '../connection/index.ts'
 export { ConnectionManager } from '../connection/manager.ts'
+export { QueryClient } from '../client/query_client.ts'
+export { TransactionClient } from '../client/transaction_client.ts'
+export { FilterBuilder } from '../query/filter_builder.ts'
+export { UpdateBuilder } from '../query/update_builder.ts'
+export { QueryBuilder } from '../query/query_builder.ts'
+export { SimplePaginator } from '../query/simple_paginator.ts'
+export { prettyPrint } from '../query/pretty_print.ts'
 export { MongoCheck } from './checks/mongo_check.ts'
 
 /**
@@ -42,7 +49,21 @@ export class MongoDatabase {
    * Returns a collection of the official driver from the default connection
    */
   collection<Schema extends Document = Document>(name: string): Collection<Schema> {
-    return this.connection().db.collection<Schema>(name)
+    return this.connection().collection<Schema>(name)
+  }
+
+  /**
+   * Query builder for a collection of the default connection
+   */
+  from<Row extends Document = Document>(collection: string) {
+    return this.connection().from<Row>(collection)
+  }
+
+  /**
+   * Starts a transaction on the default connection
+   */
+  get transaction(): Connection['transaction'] {
+    return this.connection().transaction
   }
 
   /**
