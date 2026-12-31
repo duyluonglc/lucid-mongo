@@ -1,4 +1,4 @@
-## 4.0.0-beta.4 (unreleased)
+## 4.0.0-beta.4 (2027-01-01)
 
 Fixes found by upgrading a copy of a real version 3 database.
 
