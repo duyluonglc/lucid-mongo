@@ -1,9 +1,10 @@
-import type { Document } from 'mongodb'
+import type { BulkWriteResult, Document } from 'mongodb'
 
 import * as errors from '../errors.ts'
 import { Preloader } from './preloader.ts'
 import type { SortDirection } from '../types/query.ts'
 import { ModelPaginator } from './model_paginator.ts'
+import { BulkBuilder, type BulkOptions } from '../query/bulk_builder.ts'
 import { QueryBuilder } from '../query/query_builder.ts'
 import type { QueryClient } from '../client/query_client.ts'
 import type { ModelClass, RelationNames } from '../types/model.ts'
@@ -82,6 +83,17 @@ export class ModelQueryBuilder<
     clone.#transformers = [...this.#transformers]
     clone.#group = { ...this.#group }
     return clone
+  }
+
+  /**
+   * The shard key is always fetched, since it is needed to save the models
+   */
+  override select(...fields: (string | string[])[]): this {
+    super.select(...fields)
+    if (this.isInclusive) {
+      super.select(...[this.model.shardKey ?? []].flat())
+    }
+    return this
   }
 
   /**
@@ -371,6 +383,25 @@ export class ModelQueryBuilder<
   ): this {
     const value = { $max: this.#relatedField(name, field) }
     return this.#withAggregate(name, alias, value, null, callback as RelationCallback)
+  }
+
+  /**
+   * Sends many writes at once. Inserted models get their default values and
+   * timestamps, but the hooks are not called.
+   */
+  override bulk(
+    callback: (bulk: BulkBuilder) => void,
+    options: BulkOptions = {}
+  ): Promise<BulkWriteResult> {
+    const builder = new BulkBuilder(this.resolver, (values) => {
+      const model = this.model.$newUp(values)
+      model.$applyDefaults()
+      model.$prepareForInsert()
+      return model.$toDocument()
+    })
+
+    callback(builder)
+    return this.bulkWrite(builder.toOperations(), options)
   }
 
   protected override async hydrate(documents: Document[]): Promise<Row[]> {

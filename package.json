@@ -1,7 +1,7 @@
 {
   "name": "lucid-mongo",
   "description": "MongoDB ODM for AdonisJS with a Lucid-style API",
-  "version": "4.0.0-beta.0",
+  "version": "4.0.0-beta.1",
   "type": "module",
   "main": "./build/index.js",
   "engines": {
@@ -28,6 +28,7 @@
     "./commands": "./build/commands/main.js",
     "./commands/*": "./build/commands/*.js",
     "./database": "./build/src/database/main.js",
+    "./hybrid": "./build/src/hybrid/main.js",
     "./mql": "./build/src/mql/main.js",
     "./orm": "./build/src/orm/main.js",
     "./mongodb_provider": "./build/providers/mongodb_provider.js",
@@ -97,9 +98,11 @@
     "@japa/plugin-adonisjs": "^5.2.0",
     "@japa/runner": "^5.4.0",
     "@poppinss/ts-exec": "^1.5.2",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/luxon": "^3.7.6",
     "@types/node": "^24.0.0",
     "@vinejs/vine": "^4.4.0",
+    "better-sqlite3": "^13.2.0",
     "c8": "^12.0.0",
     "copyfiles": "^2.4.1",
     "del-cli": "^8.0.1",
@@ -126,6 +129,10 @@
   },
   "bugs": {
     "url": "https://github.com/duyluonglc/lucid-mongo/issues"
+  },
+  "allowScripts": {
+    "@swc/core": true,
+    "better-sqlite3": true
   },
   "prettier": "@adonisjs/prettier-config",
   "publishConfig": {

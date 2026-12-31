@@ -1,13 +1,13 @@
 import {
-  MongoServerError,
   type ClientSession,
+  type ClientSessionOptions,
   type Collection,
   type Db,
   type Document,
   type TransactionOptions,
 } from 'mongodb'
 
-import * as errors from '../errors.ts'
+import { normalizeError } from './normalize_error.ts'
 import type { Connection } from '../connection/index.ts'
 import { PipelineBuilder } from '../mql/pipeline_builder.ts'
 import { QueryBuilder } from '../query/query_builder.ts'
@@ -158,6 +158,26 @@ export class QueryClient {
   }
 
   /**
+   * Runs a callback with a session, outside of a transaction. Reads see the
+   * writes made before by the same session, even on a secondary.
+   *
+   * With "snapshot", all the reads see the database at the same point in time.
+   * It is read only, and requires MongoDB 5.
+   */
+  async withSession<Result>(
+    callback: (client: QueryClient) => Promise<Result>,
+    options: Pick<ClientSessionOptions, 'causalConsistency' | 'snapshot'> = {}
+  ): Promise<Result> {
+    const session = this.connection.client.startSession(options)
+
+    try {
+      return await callback(new SessionClient(this.connection, session))
+    } finally {
+      await session.endSession()
+    }
+  }
+
+  /**
    * Executes an operation, reports it and normalizes its errors
    */
   async execute<Result>(info: OperationInfo, operation: () => Promise<Result>): Promise<Result> {
@@ -188,21 +208,18 @@ export class QueryClient {
   }
 
   static normalizeError(error: Error): Error {
-    if (!(error instanceof MongoServerError)) {
-      return error
-    }
+    return normalizeError(error)
+  }
+}
 
-    if (error.code === 11000) {
-      return new errors.E_UNIQUE_VIOLATION(error)
-    }
-
-    /**
-     * The driver replaces the message of the server, and drops its code
-     */
-    if (/Transaction numbers|does not support retryable writes/.test(error.message)) {
-      return new errors.E_TRANSACTION_UNSUPPORTED([], { cause: error })
-    }
-
-    return error
+/**
+ * Executes operations with a session, without a transaction
+ */
+class SessionClient extends QueryClient {
+  constructor(
+    connection: Connection,
+    override readonly session: ClientSession
+  ) {
+    super(connection)
   }
 }

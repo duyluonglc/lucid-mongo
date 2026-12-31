@@ -4,7 +4,7 @@
  */
 
 import Hooks from '@poppinss/hooks'
-import type { Collection, Document, TransactionOptions } from 'mongodb'
+import type { BulkWriteResult, Collection, Document, TransactionOptions } from 'mongodb'
 import { defineStaticProperty } from '@poppinss/utils'
 
 import * as errors from '../errors.ts'
@@ -14,6 +14,7 @@ import { ModelCore } from './model_core.ts'
 import { Preloader } from './preloader.ts'
 import { ModelChangeStream, type WatchOptions } from '../change_stream/main.ts'
 import type { MongoDatabase } from '../database/main.ts'
+import type { BulkBuilder, BulkOptions } from '../query/bulk_builder.ts'
 import type { QueryClient } from '../client/query_client.ts'
 import { TransactionClient } from '../client/transaction_client.ts'
 import { PipelineBuilder } from '../mql/pipeline_builder.ts'
@@ -49,6 +50,13 @@ export class BaseModel extends ModelCore {
    * Connection to use, when it is not the default one
    */
   static connection?: string
+
+  /**
+   * Attributes of the shard key, when the collection is sharded. They are added
+   * to the filter of the operations made by the instances, so the server knows
+   * which shard has the document.
+   */
+  static shardKey?: string | string[]
 
   /**
    * Set it to true when the primary key is assigned by the application, and is
@@ -283,6 +291,18 @@ export class BaseModel extends ModelCore {
         await this.$hooks.runner('after:save').run(model)
       }
     }
+  }
+
+  /**
+   * Sends many writes at once, without calling the hooks
+   */
+  static bulk<Model extends ModelClass>(
+    this: Model,
+    callback: (bulk: BulkBuilder) => void,
+    options: BulkOptions & ModelOptions = {}
+  ): Promise<BulkWriteResult> {
+    const { ordered = true, ...modelOptions } = options
+    return this.query(modelOptions).bulk(callback, { ordered })
   }
 
   static find<Model extends ModelClass>(
@@ -619,8 +639,40 @@ export class BaseModel extends ModelCore {
     const Model = this.constructor as ModelClass
     const id = this.$original[Model.primaryKey] ?? this.$primaryKeyValue
     return Model.query({ client: this.$client }).$constrain({
+      ...this.$shardFilter(),
       _id: this.$prepareAttribute(Model.primaryKey, id),
     })
+  }
+
+  /**
+   * Values of the shard key, as they are stored in the database. An attribute
+   * that has not been fetched is left out, since its value is not known.
+   */
+  $shardFilter(): Document {
+    const Model = this.constructor as ModelClass
+    const filter: Document = {}
+
+    for (const path of [Model.shardKey ?? []].flat()) {
+      const [name, ...rest] = path.split('.')
+      if (!Model.$columns.has(name)) {
+        throw new errors.E_INVALID_MODEL([
+          `The shard key "${path}" is not defined as a column on "${Model.name}" model`,
+        ])
+      }
+
+      const field = Model.$resolver.field(path)
+      const nested = field.split('.').slice(1)
+      const value = nested.reduce<any>(
+        (current, key) => current?.[key],
+        this.$prepareAttribute(name, this.$original[name])
+      )
+
+      if (value !== undefined && nested.length === rest.length) {
+        filter[field] = value
+      }
+    }
+
+    return filter
   }
 
   $prepareForInsert() {

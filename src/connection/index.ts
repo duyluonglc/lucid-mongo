@@ -1,4 +1,11 @@
-import { MongoClient, type Collection, type Db, type Document } from 'mongodb'
+import {
+  MongoClient,
+  type ChangeStream,
+  type ChangeStreamOptions,
+  type Collection,
+  type Db,
+  type Document,
+} from 'mongodb'
 
 import * as errors from '../errors.ts'
 import { FileBucket } from '../gridfs/file_bucket.ts'
@@ -98,6 +105,21 @@ export class Connection {
    */
   bucket(name?: string): FileBucket {
     return new FileBucket(this, name)
+  }
+
+  /**
+   * Changes made to all the collections of the database, with the change stream
+   * of the official driver. See "Model.watch" to receive models.
+   */
+  watch(pipeline: Document[] = [], options?: ChangeStreamOptions): ChangeStream {
+    return this.db.watch(pipeline, options)
+  }
+
+  /**
+   * See "QueryClient.withSession"
+   */
+  get withSession(): QueryClient['withSession'] {
+    return this.queryClient.withSession.bind(this.queryClient) as QueryClient['withSession']
   }
 
   /**

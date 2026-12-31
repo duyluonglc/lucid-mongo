@@ -1,3 +1,16 @@
+## 4.0.0-beta.1 (2027-01-01)
+
+### Features
+
+* Shard keys: `static shardKey` for models, and `shardCollection` for migrations ([#215](https://github.com/duyluonglc/lucid-mongo/issues/215))
+* Relationships between MongoDB models and Lucid models, with `lucid-mongo/hybrid` ([#28](https://github.com/duyluonglc/lucid-mongo/issues/28))
+* `bulk` sends many writes at once, with the conditions and the operators of the query builder
+* `withSession`, for causal consistency and snapshot reads
+* `createView`, `dropView` and `updateSearchIndex` for migrations
+* `tail` for capped collections, `selectDistance`, and `mongo.watch`
+
+
+
 ## 4.0.0-beta.0 (2027-01-01)
 
 Complete rewrite for AdonisJS 7, in TypeScript. See the [upgrade guide](docs/upgrade-from-v3.md).

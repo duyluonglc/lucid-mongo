@@ -32,6 +32,7 @@ export class CollectionBuilder extends FieldsBuilder {
   readonly droppedIndexes: IndexFields[] = []
   readonly searchIndexes: SearchIndexDescription[] = []
   readonly droppedSearchIndexes: string[] = []
+  readonly updatedSearchIndexes: { name: string; definition: Document }[] = []
   readonly hiddenIndexes: { name: string; hidden: boolean }[] = []
   readonly dataChanges: DataChange[] = []
   readonly droppedFields: string[] = []
@@ -206,6 +207,14 @@ export class CollectionBuilder extends FieldsBuilder {
    */
   dropIndex(nameOrFields: IndexFields): this {
     this.droppedIndexes.push(nameOrFields)
+    return this
+  }
+
+  /**
+   * Replaces the definition of a search index, which stays available meanwhile
+   */
+  updateSearchIndex(name: string, definition: Document): this {
+    this.updatedSearchIndexes.push({ name, definition })
     return this
   }
 

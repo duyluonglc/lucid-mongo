@@ -38,3 +38,32 @@ services:
     mem_limit: 2g
     ports:
       - '127.0.0.1:${MONGO_SEARCH_PORT:-27020}:27017'
+
+  # Sharded cluster with two shards. Start it with "--profile sharded"
+  sharded:
+    image: mongo:${MONGO_VERSION:-8}
+    profiles: ['sharded']
+    mem_limit: 2g
+    ports:
+      - '127.0.0.1:${MONGO_SHARDED_PORT:-27021}:27017'
+    entrypoint: ['bash', '-c']
+    command:
+      - |
+        start() {
+          mkdir -p /data/$$1
+          mongod $$2 --replSet $$1 --port $$3 --dbpath /data/$$1 --logpath /tmp/$$1.log \
+            --wiredTigerCacheSizeGB 0.25 --oplogSize 64 --fork
+          mongosh --quiet --port $$3 --eval \
+            "rs.initiate({ _id: '$$1', members: [{ _id: 0, host: 'localhost:$$3' }] })"
+        }
+        start config --configsvr 27101
+        start first --shardsvr 27102
+        start second --shardsvr 27103
+        mongos --configdb config/localhost:27101 --bind_ip_all --port 27017 --logpath /tmp/mongos.log --fork
+        mongosh --quiet --eval "sh.addShard('first/localhost:27102'); sh.addShard('second/localhost:27103')"
+        touch /tmp/ready
+        tail -f /dev/null
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/tmp/ready']
+      interval: 2s
+      retries: 60

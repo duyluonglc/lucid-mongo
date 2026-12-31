@@ -4,8 +4,5 @@
     "rootDir": "./",
     "outDir": "./build"
   },
-  "exclude": [
-    "build",
-    "tests/tmp"
-  ]
+  "exclude": ["build", "tests/tmp"]
 }

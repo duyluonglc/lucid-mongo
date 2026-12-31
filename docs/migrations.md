@@ -120,6 +120,21 @@ this.schema.createCollection('names', (names) => names.collation({ locale: 'en',
 Also `clustered()` (MongoDB 5.3), `changeStreamPreAndPostImages()` (6.0) and `options({})` for any
 other option of the server.
 
+## Views and sharding
+
+```ts
+this.schema.createView('active_users', 'users', (pipeline) =>
+  pipeline.match((query) => query.where('active', true)).project({ name: 1 })
+)
+this.schema.dropView('active_users')
+
+this.schema.shardCollection('orders', { tenant_id: 'hashed' })
+```
+
+- A view is read only. A model can use it with `static collection = 'active_users'`.
+- `shardCollection` does nothing when the server is not a sharded cluster, so the same migration can
+  run in development. Declare the [shard key](models.md#shard-key) on the model too.
+
 ## Alter a collection
 
 ```ts
@@ -242,6 +257,9 @@ this.schema.createCollection('posts', (posts) => {
 
 this.schema.alterCollection('posts', (posts) => posts.dropSearchIndex('default'))
 ```
+
+Use `updateSearchIndex(name, definition)` within `alterCollection` to change a search index without
+dropping it.
 
 ## Seeders
 

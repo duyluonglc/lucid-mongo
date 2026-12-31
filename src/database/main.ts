@@ -12,6 +12,7 @@ export { QueryClient } from '../client/query_client.ts'
 export { TransactionClient } from '../client/transaction_client.ts'
 export { FilterBuilder } from '../query/filter_builder.ts'
 export { UpdateBuilder } from '../query/update_builder.ts'
+export { BulkBuilder } from '../query/bulk_builder.ts'
 export { QueryBuilder } from '../query/query_builder.ts'
 export { SimplePaginator } from '../query/simple_paginator.ts'
 export { prettyPrint } from '../query/pretty_print.ts'
@@ -73,6 +74,20 @@ export class MongoDatabase {
    */
   bucket(name?: string) {
     return this.connection().bucket(name)
+  }
+
+  /**
+   * Changes made to the database of the default connection
+   */
+  watch(...args: Parameters<Connection['watch']>) {
+    return this.connection().watch(...args)
+  }
+
+  /**
+   * Runs a callback with a session of the default connection
+   */
+  get withSession(): Connection['withSession'] {
+    return this.connection().withSession
   }
 
   /**

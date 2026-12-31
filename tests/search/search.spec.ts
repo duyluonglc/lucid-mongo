@@ -2,6 +2,7 @@ import { test } from '@japa/runner'
 import { setTimeout as wait } from 'node:timers/promises'
 import type { Collection, ObjectId } from 'mongodb'
 
+import { SchemaBuilder } from '../../src/schema/schema_builder.ts'
 import { createTestDatabase } from '../helpers.ts'
 import { BaseModel, column } from '../../src/orm/main.ts'
 
@@ -110,6 +111,16 @@ test.group('Search | execute', (group) => {
     assert.lengthOf(found, 2)
     assert.isAbove(found[0].$extras.score, 0)
     assert.equal(await search().where('language', 'vi').count(), 1)
+
+    await new SchemaBuilder(mongo.connection().queryClient)
+      .alterCollection('posts', (collection) => {
+        collection.updateSearchIndex('default', {
+          mappings: { dynamic: false, fields: { language: { type: 'token' } } },
+        })
+      })
+      .run()
+    const indexes: any[] = await Post.$collection().listSearchIndexes('default').toArray()
+    assert.isFalse(indexes[0].latestDefinition.mappings.dynamic)
 
     const closest = await Post.query().vectorSearch('embedding', [1, 0], { limit: 2 })
     assert.deepEqual(

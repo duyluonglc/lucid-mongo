@@ -91,3 +91,19 @@ await mongo.transaction(async (trx) => {
   the error inside one.
 - MongoDB stops a transaction after 60 seconds by default.
 - Creating indexes is not allowed inside a transaction.
+
+## Sessions
+
+A session gives guarantees without a transaction. Reads see the writes made before by the same
+session, even on a secondary:
+
+```ts
+await mongo.withSession(async (client) => {
+  await client.from('users').insert({ email: 'a@example.com' })
+  await client.from('users').readPreference('secondary').where('email', 'a@example.com')
+  const users = await User.query({ client })
+})
+```
+
+With `{ snapshot: true }`, all the reads see the database at the same point in time. It is read only,
+and requires MongoDB 5.

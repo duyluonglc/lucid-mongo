@@ -1,7 +1,8 @@
 import { isDeepStrictEqual } from 'node:util'
-import type { Document, IndexDescriptionInfo } from 'mongodb'
+import type { CollationOptions, Document, IndexDescriptionInfo } from 'mongodb'
 
 import * as errors from '../errors.ts'
+import type { PipelineBuilder } from '../mql/pipeline_builder.ts'
 import type { QueryClient } from '../client/query_client.ts'
 import { CollectionBuilder, toIndexSpec } from './collection_builder.ts'
 import type { IndexFields } from '../types/migration.ts'
@@ -114,6 +115,21 @@ export class SchemaCommands {
     )
   }
 
+  updateSearchIndex(collection: string, name: string, definition: Document) {
+    return this.#run(collection, 'updateSearchIndex', { name, definition }, () =>
+      this.client.collection(collection).updateSearchIndex(name, definition)
+    )
+  }
+
+  async isSharded(): Promise<boolean> {
+    const { msg } = await this.command('', { hello: 1 })
+    return msg === 'isdbgrid'
+  }
+
+  adminCommand(collection: string, command: Document) {
+    return this.#run(collection, 'command', command, () => this.client.db.admin().command(command))
+  }
+
   dropSearchIndex(collection: string, name: string) {
     return this.#run(collection, 'dropSearchIndex', { name }, () =>
       this.client.collection(collection).dropSearchIndex(name)
@@ -206,6 +222,60 @@ export class SchemaBuilder {
     })
   }
 
+  /**
+   * Creates a read only collection, computed from another one
+   */
+  createView(
+    name: string,
+    source: string,
+    pipeline: Document[] | ((pipeline: PipelineBuilder) => void),
+    options: { collation?: CollationOptions } = {}
+  ): this {
+    return this.defer(async () => {
+      let stages = pipeline
+      if (typeof stages === 'function') {
+        const builder = this.#commands.client.pipeline(source)
+        stages(builder)
+        stages = builder.toPipeline()
+      }
+
+      await this.#commands.createCollection(name, { ...options, viewOn: source, pipeline: stages })
+    })
+  }
+
+  dropView(name: string): this {
+    return this.dropCollection(name)
+  }
+
+  /**
+   * Distributes the documents of a collection among the shards. The names are the
+   * ones of the database. It does nothing when the server is not a sharded
+   * cluster, so the same migration can run in development.
+   */
+  shardCollection(
+    name: string,
+    key: string | string[] | Record<string, 1 | 'hashed'>,
+    options: { unique?: boolean; numInitialChunks?: number; collation?: CollationOptions } = {}
+  ): this {
+    return this.defer(async () => {
+      if (!(await this.#commands.isSharded())) {
+        return
+      }
+
+      const { databaseName } = this.#commands.client.connection
+      const [major] = await this.#commands.client.connection.serverVersion()
+      if (major < 6) {
+        await this.#commands.adminCommand(name, { enableSharding: databaseName })
+      }
+
+      await this.#commands.adminCommand(name, {
+        shardCollection: `${databaseName}.${name}`,
+        key: toIndexSpec(key),
+        ...options,
+      })
+    })
+  }
+
   renameCollection(from: string, to: string): this {
     return this.defer(() => this.#commands.renameCollection(from, to))
   }
@@ -264,6 +334,9 @@ export class SchemaBuilder {
     }
     for (const index of collection.droppedSearchIndexes) {
       await this.#commands.dropSearchIndex(name, index)
+    }
+    for (const { name: index, definition } of collection.updatedSearchIndexes) {
+      await this.#commands.updateSearchIndex(name, index, definition)
     }
     for (const index of collection.hiddenIndexes) {
       await this.#commands.command(name, { collMod: name, index })

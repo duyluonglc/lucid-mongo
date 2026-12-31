@@ -12,9 +12,17 @@ import type {
 
 import * as errors from '../errors.ts'
 import { UpdateBuilder } from './update_builder.ts'
+import { BulkBuilder, type BulkOptions } from './bulk_builder.ts'
 import { SimplePaginator } from './simple_paginator.ts'
+import { normalizeError } from '../client/normalize_error.ts'
 import type { QueryClient } from '../client/query_client.ts'
-import { FilterBuilder, isPlainObject, mergeFilters, rawResolver } from './filter_builder.ts'
+import {
+  FilterBuilder,
+  isPlainObject,
+  mergeFilters,
+  rawResolver,
+  toBsonValue,
+} from './filter_builder.ts'
 import type {
   CompiledQuery,
   CursorPage,
@@ -82,6 +90,11 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   protected sourceStages: Document[] = []
 
   /**
+   * Field that receives the distance calculated by "whereNear"
+   */
+  protected distanceField?: string
+
+  /**
    * Stages that reduce the matching documents
    */
   protected groupStages: Document[] = []
@@ -136,6 +149,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     clone.modelName = this.modelName
     clone.lookups = { stages: [...this.lookups.stages], fields: [...this.lookups.fields] }
     clone.sourceStages = [...this.sourceStages]
+    clone.distanceField = this.distanceField
     clone.groupStages = [...this.groupStages]
     clone.constraints = [...this.constraints]
     clone.deferred = [...this.deferred]
@@ -226,6 +240,15 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
       this.sorts.push([path, order === 'asc' ? 1 : -1])
     }
 
+    return this
+  }
+
+  /**
+   * Adds the distance calculated by "whereNear" to the results, in meters
+   */
+  selectDistance(alias: string = 'distance'): this {
+    this.distanceField = alias
+    this.computedFields.push(alias)
     return this
   }
 
@@ -393,7 +416,10 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
 
   protected get requiresPipeline() {
     return (
-      this.filterRequiresPipeline || this.groupStages.length > 0 || this.computedStages.length > 0
+      this.filterRequiresPipeline ||
+      this.distanceField !== undefined ||
+      this.groupStages.length > 0 ||
+      this.computedStages.length > 0
     )
   }
 
@@ -472,13 +498,13 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
         $geoNear: {
           near: $geometry,
           key: field,
-          distanceField: '__distance',
+          distanceField: this.distanceField ?? '__distance',
           spherical: true,
           ...($minDistance !== undefined && { minDistance: $minDistance }),
           ...($maxDistance !== undefined && { maxDistance: $maxDistance }),
         },
       },
-      { $unset: '__distance' },
+      ...(this.distanceField ? [] : [{ $unset: '__distance' }]),
     ]
   }
 
@@ -770,6 +796,58 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   }
 
   /**
+   * Yields the documents of a capped collection, and then waits for the new
+   * ones. The loop ends when the signal is aborted, or when the server closes
+   * the cursor, which happens when nothing matches yet.
+   */
+  async *tail({ signal }: { signal?: AbortSignal } = {}): AsyncGenerator<Row, void, void> {
+    await this.resolveDeferred()
+    if (this.requiresPipeline || this.sorts.length) {
+      throw new errors.E_INVALID_MONGO_QUERY([
+        '"tail" does not support sorting, relationships and searches',
+      ])
+    }
+
+    const filter = this.toFilter()
+    const options = { ...this.toMQL().options, tailable: true, awaitData: true }
+    const cursor = this.client
+      .collection(this.collectionName)
+      .find(filter, { ...options, ...this.session })
+    await this.execute('find', { filter, options }, async () => {})
+
+    /**
+     * Servers may take one second to interrupt the pending request, so we do not
+     * wait for it
+     */
+    const aborted = Promise.withResolvers<null>()
+    const abort = () => {
+      aborted.resolve(null)
+      cursor.close().catch(() => {})
+    }
+    signal?.addEventListener('abort', abort, { once: true })
+
+    try {
+      while (!signal?.aborted) {
+        const next = cursor.next().catch((error) => {
+          if (signal?.aborted) {
+            return null
+          }
+          throw normalizeError(error)
+        })
+
+        const document = await Promise.race([next, aborted.promise])
+        if (!document) {
+          return
+        }
+        yield* await this.hydrate([document])
+      }
+    } finally {
+      signal?.removeEventListener('abort', abort)
+      await cursor.close()
+    }
+  }
+
+  /**
    * Counts the matching documents, honoring "limit" and "offset"
    */
   async count(): Promise<number> {
@@ -1037,6 +1115,16 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
         .collection(this.collectionName)
         .bulkWrite(operations, { ...options, ...this.session })
     )
+  }
+
+  /**
+   * Sends many writes at once, using the conditions and the update operators of
+   * the query builder.
+   */
+  bulk(callback: (bulk: BulkBuilder) => void, options: BulkOptions = {}): Promise<BulkWriteResult> {
+    const builder = new BulkBuilder(this.resolver, (values) => toBsonValue(values) as Document)
+    callback(builder)
+    return this.bulkWrite(builder.toOperations(), options)
   }
 
   /**

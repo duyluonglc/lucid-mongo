@@ -146,6 +146,17 @@ Counting and aggregating do not work when `orWhere` is used next to it, when it 
 conditions in a `where` callback, or with a search. Use `whereGeoWithin` or `whereWithinCenterSphere`
 there.
 
+`selectDistance` adds the distance to the results, in meters:
+
+```ts
+const places = await mongo
+  .from('places')
+  .whereNear('location', [105.8, 21], { max: 5000 })
+  .selectDistance('distance')
+```
+
+On a model, the distance is in `$extras.distance`.
+
 ## Select
 
 ```ts
@@ -359,6 +370,37 @@ await mongo.from('users').bulkWrite(
 
 Operations are the ones of the driver: field names of the database, no conversion, no conditions of
 the query. Options go in the second argument.
+
+### Bulk with names and operators
+
+`bulk` uses the conditions and the update operators of the query builder. Values are data, as in
+`where`. It is available on models too, where the inserted documents get their default values and
+timestamps. Hooks are not called.
+
+```ts
+await User.bulk(
+  (bulk) =>
+    bulk
+      .insert({ fullName: 'An' })
+      .updateOne({ email: 'a@example.com' }, (update) => update.increment('loginCount'))
+      .updateOne({ email: 'b@example.com' }, { fullName: 'Binh' }, { upsert: true })
+      .deleteMany((query) => query.where('loginCount', 0)),
+  { ordered: false }
+)
+```
+
+## Tail a capped collection
+
+`tail` yields the documents of a [capped collection](migrations.md#collection-options), then waits for
+the new ones. It ends when the signal is aborted, or when nothing matches yet.
+
+```ts
+const controller = new AbortController()
+
+for await (const log of mongo.from('logs').where('level', 'error').tail(controller)) {
+  console.log(log)
+}
+```
 
 ## Options
 

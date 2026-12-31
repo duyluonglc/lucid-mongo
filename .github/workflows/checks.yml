@@ -42,10 +42,11 @@ jobs:
       - run: npm run services:up
       - run: npm run quick:test
 
-  search:
+  special-servers:
     runs-on: ubuntu-latest
     env:
       MONGO_SEARCH_URL: mongodb://localhost:27020/?directConnection=true
+      MONGO_SHARDED_URL: mongodb://localhost:27021
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,5 +54,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: docker compose --profile search up -d --wait
+      - run: docker compose --profile search --profile sharded up -d --wait
       - run: npm run quick:test -- --files "search/*"
+      - run: npm run quick:test -- --files "orm/sharding"

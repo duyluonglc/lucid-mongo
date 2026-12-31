@@ -1,4 +1,6 @@
 import type { ModelClass, RelationMarker } from './model.ts'
+import type { LucidModelLike } from '../hybrid/types.ts'
+import type { SqlRelationClient } from '../hybrid/sql_relation.ts'
 import type { ModelQueryBuilder } from '../orm/model_query_builder.ts'
 import type {
   BelongsToClient,
@@ -47,12 +49,20 @@ export type MorphTo<Model extends ModelClass> = InstanceType<Model> & Marker<'mo
 export type RelatedModel<Property> =
   NonNullable<Property> extends { __model: infer Model extends ModelClass } ? Model : never
 
-export type RelatedQuery<Property> = ModelQueryBuilder<RelatedModel<Property>>
+export type RelatedQuery<Property> =
+  NonNullable<Property> extends { __sqlModel: infer Model extends LucidModelLike }
+    ? ReturnType<Model['query']>
+    : ModelQueryBuilder<RelatedModel<Property>>
 
 /**
  * Object returned by the "related" method of a model
  */
 export type RelationClient<Property> =
+  NonNullable<Property> extends { __sqlModel: LucidModelLike }
+    ? SqlRelationClient
+    : MongoRelationClient<Property>
+
+type MongoRelationClient<Property> =
   NonNullable<Property> extends {
     __opaque_type: infer Type extends RelationType
     __model: infer Model extends ModelClass

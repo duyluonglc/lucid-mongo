@@ -64,6 +64,17 @@ Options:
 Close it with `await stream.close()`, or declare it with `await using`. Leaving the loop closes it.
 Run watchers in a long running process, such as an ace command, not in a request.
 
+### The whole database
+
+`mongo.watch(pipeline, options)` returns the change stream of the driver, for all the collections:
+
+```ts
+const stream = mongo.watch()
+for await (const change of stream) {
+  console.log(change)
+}
+```
+
 ## GridFS
 
 Files stored in the database. Not transactional.

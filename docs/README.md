@@ -8,6 +8,7 @@ MongoDB ODM for AdonisJS 7, with an API close to Lucid.
 - [Query builder](query-builder.md)
 - [Models](models.md)
 - [Relationships](relationships.md)
+- [Relationships with Lucid](hybrid.md)
 - [Aggregation pipelines](aggregation.md)
 - [Transactions](transactions.md)
 - [Search, change streams and GridFS](search-and-streams.md)

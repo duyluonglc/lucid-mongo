@@ -205,6 +205,23 @@ class Account extends BaseModel {
 Every `save()` increments it. Saving a model changed or deleted by someone else since it was read
 throws `E_STALE_MODEL` (409). Call `refresh()` and try again. Query updates do not use it.
 
+## Shard key
+
+When the collection is sharded, declare its shard key. It is added to the filter used to save, refresh
+and delete an instance, so the server knows which shard has the document. Azure Cosmos DB needs it too.
+
+```ts
+export default class Order extends BaseModel {
+  static shardKey = ['tenantId', 'region.countryCode']
+}
+```
+
+- Use the names of the attributes. Paths can go through embedded documents.
+- The shard key is always fetched, even with `select`.
+- Your own queries are not changed: add the shard key to their conditions, `Order.find(id)` included,
+  or the server asks all the shards.
+- See [`shardCollection`](migrations.md#views-and-sharding) to shard a collection.
+
 ## Hooks
 
 ```ts
