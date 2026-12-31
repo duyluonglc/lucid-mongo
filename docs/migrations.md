@@ -205,12 +205,13 @@ again (`createCollectionIfNotExists`, `dropCollectionIfExists`, `hasIndex`).
 | `mongo:wipe` | drops all collections and views | |
 | `mongo:truncate` | deletes all documents, keeps history, indexes and validators | |
 | `mongo:seed` | runs seeders | `--files` (`-f`), `--interactive` (`-i`) |
+| `mongo:generate-models` | writes the [models of existing collections](models.md#generate-from-a-database) | `--sample`, `--force` |
 | `make:mongo-migration`, `make:mongo-model`, `make:mongo-seeder`, `make:mongo-factory` | creates a file | |
 
 All `mongo:*` commands accept `--connection` (`-c`). `--batch=0` rolls back everything.
 
 In production, the commands that change the database ask for confirmation. `--force` skips it, and is
-required where nobody can answer. `mongo:seed` and `mongo:status` do not ask.
+required where nobody can answer. `mongo:seed`, `mongo:status` and `mongo:generate-models` do not ask.
 
 ## Lock and history
 

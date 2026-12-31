@@ -1,3 +1,11 @@
+## Unreleased
+
+### Features
+
+* `mongo:generate-models` writes the models of existing collections from their documents
+
+
+
 ## 4.0.0-beta.5 (2027-01-01)
 
 ### Breaking Changes

@@ -83,6 +83,36 @@ Column options:
 
 Fields found in a document but not declared go to `$extras`.
 
+## Generate from a database
+
+When the collections already exist, generate their models from the documents:
+
+```sh
+node ace mongo:generate-models              # all the collections
+node ace mongo:generate-models users posts  # only these ones
+```
+
+| Flag | Use |
+| --- | --- |
+| `--sample=10000` | documents read from each collection, at random. `0` reads all of them, to not miss a rare field |
+| `--connection` (`-c`) | another connection |
+| `--force` | overwrites the existing files. Without it, they are kept |
+
+The command only reads the database. Review the files before you use them:
+
+- `columnName` is added when the field does not follow the [naming strategy](#naming-strategy).
+- `?` means that some documents do not have the field, and `| null` that some have `null`.
+- A comment tells when a field has values of different types. `string` ids mixed with ObjectIds use
+  `@column.objectId()`.
+- Objects with an `_id` become [embedded documents](#embedded-documents). The others are plain
+  objects, with the names and the values of the database.
+- `password` is hidden from the JSON. Hide the other private fields yourself.
+- [Encrypted](encryption.md) fields are detected. Their type has to be set, since they are not decrypted.
+- Relationships, hooks and validation are not generated.
+
+Empty collections, views, GridFS buckets and the history of the migrations are skipped. A view is
+generated when you give its name.
+
 ## Primary keys
 
 The primary key is always the `_id` field, whatever the property is called. It is an `ObjectId`

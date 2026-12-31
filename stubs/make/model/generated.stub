@@ -1,0 +1,6 @@
+{{{
+  exports({
+    to: app.modelsPath(modelFileName)
+  })
+}}}
+{{{ contents }}}

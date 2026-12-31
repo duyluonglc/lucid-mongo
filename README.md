@@ -43,6 +43,7 @@ const users = await User.query()
 - Aggregation pipelines, with helpers generated from the official MongoDB specifications
 - Transactions, change streams, GridFS, full-text search and vector search
 - Migrations, indexes, validators, seeders, factories, and ace commands
+- Models generated from an existing database
 - JSON:API documents
 - Encrypted columns, with field level encryption or Queryable Encryption
 - Stores for the session, cache, lock and limiter packages of AdonisJS

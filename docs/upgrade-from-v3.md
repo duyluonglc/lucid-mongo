@@ -28,18 +28,15 @@ Version 3 has no columns: a model has all the fields of its document. In version
 column is in `$extras`. It is kept in the database, but it is not an attribute, and it is missing from
 the JSON.
 
-List the fields and the types found in a collection before you write its model:
+[`mongo:generate-models`](models.md#generate-from-a-database) writes the models for you, with the names
+and the types found in the documents:
 
-```ts
-const fields = await mongo
-  .pipeline('users')
-  .raw(
-    { $project: { field: { $objectToArray: '$$ROOT' } } },
-    { $unwind: '$field' },
-    { $group: { _id: '$field.k', types: { $addToSet: { $type: '$field.v' } }, count: { $sum: 1 } } },
-    { $sort: { _id: 1 } }
-  )
+```sh
+node ace mongo:generate-models --sample=0
 ```
+
+It does not know your relationships, hooks and hidden fields: copy them from the old models. Then
+review the types, in particular the fields reported with different types.
 
 ### Collection and field names
 
