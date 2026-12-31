@@ -1,63 +1,68 @@
 # lucid-mongo
 
-MongoDB ODM for AdonisJS, with an API similar to Lucid.
+MongoDB ODM for AdonisJS 7, with an API similar to Lucid.
 
 > [!WARNING]
-> Version 4 is a complete rewrite and is under development. See the [roadmap](#roadmap) for what is
-> available.
+> Version 4 is a complete rewrite, in beta. It has not been published to npm yet.
 
-| AdonisJS | lucid-mongo | Branch    |
-| -------- | ----------- | --------- |
-| 7        | 4 (alpha)   | `develop` |
-| 4        | 2, 3        | `3.x`     |
-| 3        | 1           | `1.x`     |
+```ts
+import type { ObjectId } from 'mongodb'
+import { BaseModel, column, embedsMany, hasMany } from 'lucid-mongo/orm'
+import type { HasMany } from 'lucid-mongo/types/relations'
+
+export default class User extends BaseModel {
+  @column({ isPrimary: true })
+  declare id: ObjectId
+
+  @column()
+  declare email: string
+
+  @embedsMany(() => Address)
+  declare addresses: Address[]
+
+  @hasMany(() => Post)
+  declare posts: HasMany<typeof Post>
+}
+
+const users = await User.query()
+  .where('addresses.city', 'Hanoi')
+  .whereHas('posts', (query) => query.where('likes', '>', 10))
+  .withCount('posts')
+  .preload('posts')
+  .paginate(1, 20)
+```
+
+## Features
+
+- Query builder with the MongoDB conditions and update operators. Values are always data, so a
+  request can not inject operators
+- Models, hooks, scopes, serialization, and embedded documents. Saving sends the changes only
+- Relationships: `hasOne`, `hasMany`, `belongsTo`, `hasManyThrough`, `manyToMany`, lists of ids, and
+  polymorphic ones
+- Aggregation pipelines, with helpers generated from the official MongoDB specifications
+- Transactions, change streams, GridFS, full-text search and vector search
+- Migrations, indexes, validators, seeders, factories, and ace commands
+- Authentication providers, VineJS rules, health check and test helpers
+- Can be used next to `@adonisjs/lucid`
 
 ## Requirements
 
-- Node.js 24 or later
-- AdonisJS 7
+- Node.js 24, AdonisJS 7
 - `mongodb` driver 7.10 or later, or 8
 - MongoDB server 4.4 or later. Transactions and change streams need a replica set
 
-## Setup
+| AdonisJS | lucid-mongo | Branch    |
+| -------- | ----------- | --------- |
+| 7        | 4 (beta)    | `develop` |
+| 4        | 2, 3        | `3.x`     |
+| 3        | 1           | `1.x`     |
 
-Version 4 has not been published to npm yet. Once the package is installed, configure it with:
+## Documentation
 
-```sh
-node ace configure lucid-mongo
-```
-
-The command creates `config/mongodb.ts`, registers the provider and defines the `MONGODB_URL`
-environment variable. The package can be used next to `@adonisjs/lucid`, since they do not share
-config files, container bindings or commands.
-
-## Usage
-
-```ts
-import mongo from 'lucid-mongo/services/mongo'
-
-// Collection of the official driver, from the default connection
-const users = mongo.collection('users')
-await users.insertOne({ email: 'foo@example.com' })
-
-// Another connection
-const events = mongo.connection('analytics').db.collection('events')
-```
-
-Connections are opened by the first operation, and closed when the application terminates.
-
-## Roadmap
-
-- [x] Connections, health check, `node ace configure`
-- [x] Query builder
-- [x] Models, hooks, serialization, pagination
-- [x] Relationships, including embedded documents
-- [x] Aggregation pipeline builder and all the MongoDB operators
-- [x] Transactions, migrations, seeders and factories
-- [x] Auth, VineJS rules and test helpers
-- [x] Search, vector search and GridFS
-- [ ] Documentation and upgrade guide from version 3
+Start with [getting started](./docs/getting-started.md), or see [all the pages](./docs/README.md).
+Coming from version 3? Read the [upgrade guide](./docs/upgrade-from-v3.md) before you connect to an
+existing database.
 
 ## License
 
-MIT
+[MIT](./LICENSE.md)

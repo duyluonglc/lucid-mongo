@@ -1,3 +1,17 @@
+## 4.0.0-beta.0 (unreleased)
+
+Complete rewrite for AdonisJS 7, in TypeScript. See the [upgrade guide](docs/upgrade-from-v3.md).
+
+### BREAKING CHANGES
+
+* Requires AdonisJS 7, Node.js 24, the `mongodb` driver 7.10 or 8, and MongoDB 4.4
+* `where` handles objects as data. Use `whereRaw` for the operators of MongoDB
+* Attributes are stored in snake case by default, while version 3 kept their name
+* Polymorphic relationships store the name of the collection by default, instead of the class name
+* The standalone mode has been removed
+
+
+
 ## [3.1.6](https://github.com/duyluonglc/lucid-mongo/compare/3.1.5...3.1.6) (2019-07-11)
 
 
