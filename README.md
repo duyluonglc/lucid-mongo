@@ -54,7 +54,7 @@ Connections are opened by the first operation, and closed when the application t
 - [x] Relationships, including embedded documents
 - [x] Aggregation pipeline builder and all the MongoDB operators
 - [ ] Transactions, migrations, seeders and factories
-- [ ] Auth, VineJS rules and test helpers
+- [x] Auth, VineJS rules and test helpers
 - [x] Search, vector search and GridFS
 - [ ] Documentation and upgrade guide from version 3
 

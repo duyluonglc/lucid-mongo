@@ -2,8 +2,16 @@ import type { ApplicationService } from '@adonisjs/core/types'
 
 import { MongoDatabase, prettyPrint } from '../src/database/main.ts'
 import { BaseModel } from '../src/orm/base_model.ts'
+import { registerTestUtils } from '../src/integrations/test_utils.ts'
 import type { MongoConfig } from '../src/types/database.ts'
 import type { MongoEventsList } from '../src/types/events.ts'
+
+/**
+ * Applications get the types of the validation rules and of "testUtils.mongo"
+ * from the provider
+ */
+export type * from '../src/types/vine.ts'
+export type { MongoTestUtils } from '../src/integrations/test_utils.ts'
 
 declare module '@adonisjs/core/types' {
   export interface ContainerBindings {
@@ -38,7 +46,21 @@ export default class MongodbProvider {
   }
 
   async boot() {
-    BaseModel.useDatabase(await this.app.container.make(MongoDatabase))
+    const mongo = await this.app.container.make(MongoDatabase)
+    BaseModel.useDatabase(mongo)
+    registerTestUtils(this.app)
+
+    /**
+     * Imported when needed, since these packages are optional
+     */
+    if (this.app.getEnvironment() === 'repl') {
+      const { defineReplBindings } = await import('../src/integrations/repl.ts')
+      defineReplBindings(this.app, await this.app.container.make('repl'))
+    }
+    if (this.app.usingVineJS) {
+      const { defineValidationRules } = await import('../src/integrations/vine.ts')
+      defineValidationRules(mongo)
+    }
   }
 
   /**

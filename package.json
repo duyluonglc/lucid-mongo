@@ -16,6 +16,10 @@
   ],
   "exports": {
     ".": "./build/index.js",
+    "./auth": "./build/src/integrations/auth/main.js",
+    "./vine": "./build/src/integrations/vine.js",
+    "./test_utils": "./build/src/integrations/test_utils.js",
+    "./plugins/japa": "./build/src/integrations/japa.js",
     "./database": "./build/src/database/main.js",
     "./mql": "./build/src/mql/main.js",
     "./orm": "./build/src/orm/main.js",
@@ -47,9 +51,23 @@
     "@poppinss/utils": "^7.1.2"
   },
   "peerDependencies": {
+    "@adonisjs/auth": "^10.0.0",
     "@adonisjs/core": "^7.0.0",
+    "@japa/runner": "^5.0.0",
+    "@vinejs/vine": "^4.0.0",
     "luxon": "^3.4.4",
     "mongodb": "^7.10.0 || ^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@adonisjs/auth": {
+      "optional": true
+    },
+    "@japa/runner": {
+      "optional": true
+    },
+    "@vinejs/vine": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@adonisjs/assembler": "^8.6.0",
