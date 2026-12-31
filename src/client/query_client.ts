@@ -158,7 +158,10 @@ export class QueryClient {
       return new errors.E_UNIQUE_VIOLATION(error)
     }
 
-    if (error.code === 20 && /Transaction numbers/.test(error.message)) {
+    /**
+     * The driver replaces the message of the server, and drops its code
+     */
+    if (/Transaction numbers|does not support retryable writes/.test(error.message)) {
       return new errors.E_TRANSACTION_UNSUPPORTED([], { cause: error })
     }
 

@@ -1,5 +1,7 @@
 import { test } from '@japa/runner'
+import { MongoServerError } from 'mongodb'
 
+import { QueryClient } from '../src/client/query_client.ts'
 import { createTestDatabase } from './helpers.ts'
 
 test.group('Transaction', () => {
@@ -80,5 +82,17 @@ test.group('Transaction', () => {
       () => mongo.transaction((trx) => trx.transaction()),
       'MongoDB does not support nested transactions'
     )
+  })
+
+  test('explain that the server does not support transactions', ({ assert }) => {
+    const messages = [
+      'Transaction numbers are only allowed on a replica set member or mongos',
+      'This MongoDB deployment does not support retryable writes. Please add retryWrites=false to your connection string.',
+    ]
+
+    for (const message of messages) {
+      const error = QueryClient.normalizeError(new MongoServerError({ message }))
+      assert.propertyVal(error, 'code', 'E_TRANSACTION_UNSUPPORTED')
+    }
   })
 })
