@@ -1,0 +1,2042 @@
+{
+  "stages": {
+    "$addFields": {
+      "encode": "single",
+      "variadic": "object",
+      "open": false,
+      "arguments": ["expression"]
+    },
+    "$bucket": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["groupBy", "boundaries", "default", "output"]
+    },
+    "$bucketAuto": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["groupBy", "buckets", "output", "granularity"]
+    },
+    "$changeStream": {
+      "encode": "object",
+      "open": false,
+      "arguments": [
+        "allChangesForCluster",
+        "fullDocument",
+        "fullDocumentBeforeChange",
+        "resumeAfter",
+        "showExpandedEvents",
+        "startAfter",
+        "startAtOperationTime"
+      ]
+    },
+    "$changeStreamSplitLargeEvent": { "encode": "object", "open": false, "arguments": [] },
+    "$collStats": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["latencyStats", "storageStats", "count", "queryExecStats"]
+    },
+    "$count": { "encode": "single", "open": false, "arguments": ["field"] },
+    "$currentOp": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["allUsers", "idleConnections", "idleCursors", "idleSessions", "localOps"]
+    },
+    "$densify": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["field", "partitionByFields", "range"]
+    },
+    "$documents": { "encode": "single", "open": false, "arguments": ["documents"] },
+    "$facet": { "encode": "single", "variadic": "object", "open": false, "arguments": ["facet"] },
+    "$fill": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["partitionBy", "partitionByFields", "sortBy", "output"]
+    },
+    "$geoNear": {
+      "encode": "object",
+      "open": false,
+      "arguments": [
+        "distanceField",
+        "distanceMultiplier",
+        "includeLocs",
+        "key",
+        "maxDistance",
+        "minDistance",
+        "near",
+        "query",
+        "spherical"
+      ]
+    },
+    "$graphLookup": {
+      "encode": "object",
+      "open": false,
+      "arguments": [
+        "from",
+        "startWith",
+        "connectFromField",
+        "connectToField",
+        "as",
+        "maxDepth",
+        "depthField",
+        "restrictSearchWithMatch"
+      ]
+    },
+    "$group": { "encode": "object", "open": true, "arguments": ["_id", "field"] },
+    "$indexStats": { "encode": "object", "open": false, "arguments": [] },
+    "$limit": { "encode": "single", "open": false, "arguments": ["limit"] },
+    "$listLocalSessions": { "encode": "object", "open": false, "arguments": ["users", "allUsers"] },
+    "$listSampledQueries": { "encode": "object", "open": false, "arguments": ["namespace"] },
+    "$listSearchIndexes": { "encode": "object", "open": false, "arguments": ["id", "name"] },
+    "$listSessions": { "encode": "object", "open": false, "arguments": ["users", "allUsers"] },
+    "$lookup": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["from", "localField", "foreignField", "let", "pipeline", "as"]
+    },
+    "$match": { "encode": "single", "open": false, "arguments": ["query"] },
+    "$merge": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["into", "on", "let", "whenMatched", "whenNotMatched"]
+    },
+    "$out": { "encode": "object", "open": false, "arguments": ["coll", "db", "timeseries"] },
+    "$planCacheStats": { "encode": "object", "open": false, "arguments": [] },
+    "$project": {
+      "encode": "single",
+      "variadic": "object",
+      "open": false,
+      "arguments": ["specification"]
+    },
+    "$rankFusion": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["input", "combination", "scoreDetails"]
+    },
+    "$redact": { "encode": "single", "open": false, "arguments": ["expression"] },
+    "$replaceRoot": { "encode": "object", "open": false, "arguments": ["newRoot"] },
+    "$replaceWith": { "encode": "single", "open": false, "arguments": ["expression"] },
+    "$rerank": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["model", "query", "path", "numDocsToRerank"]
+    },
+    "$sample": { "encode": "object", "open": false, "arguments": ["size"] },
+    "$score": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["score", "normalization", "weight", "scoreDetails"]
+    },
+    "$scoreFusion": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["input", "combination", "scoreDetails"]
+    },
+    "$search": {
+      "encode": "object",
+      "open": true,
+      "arguments": [
+        "operator",
+        "index",
+        "highlight",
+        "concurrent",
+        "count",
+        "searchAfter",
+        "searchBefore",
+        "scoreDetails",
+        "sort",
+        "returnScope",
+        "returnStoredSource",
+        "tracking"
+      ]
+    },
+    "$searchMeta": {
+      "encode": "object",
+      "open": true,
+      "arguments": ["operator", "index", "count", "returnScope", "returnStoredSource"]
+    },
+    "$set": { "encode": "single", "variadic": "object", "open": false, "arguments": ["field"] },
+    "$setWindowFields": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["sortBy", "output", "partitionBy"]
+    },
+    "$shardedDataDistribution": { "encode": "object", "open": false, "arguments": [] },
+    "$skip": { "encode": "single", "open": false, "arguments": ["skip"] },
+    "$sort": { "encode": "single", "variadic": "object", "open": false, "arguments": ["sort"] },
+    "$sortByCount": { "encode": "single", "open": false, "arguments": ["expression"] },
+    "$unionWith": { "encode": "object", "open": false, "arguments": ["coll", "pipeline"] },
+    "$unset": { "encode": "single", "variadic": "array", "open": false, "arguments": ["field"] },
+    "$unwind": {
+      "encode": "object",
+      "open": false,
+      "arguments": ["path", "includeArrayIndex", "preserveNullAndEmptyArrays"]
+    },
+    "$vectorSearch": {
+      "encode": "object",
+      "open": false,
+      "arguments": [
+        "index",
+        "limit",
+        "path",
+        "queryVector",
+        "exact",
+        "filter",
+        "numCandidates",
+        "returnStoredSource",
+        "nestedOptions",
+        "parentFilter",
+        "query",
+        "model"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "stage": "$addFields",
+      "name": "Using Two $addFields Stages",
+      "pipeline": [
+        {
+          "$addFields": {
+            "totalHomework": { "$sum": ["$homework"] },
+            "totalQuiz": { "$sum": ["$quiz"] }
+          }
+        },
+        {
+          "$addFields": {
+            "totalScore": { "$add": ["$totalHomework", "$totalQuiz", "$extraCredit"] }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$addFields",
+      "name": "Adding Fields to an Embedded Document",
+      "pipeline": [{ "$addFields": { "specs.fuel_type": "unleaded" } }]
+    },
+    {
+      "stage": "$addFields",
+      "name": "Overwriting an existing field",
+      "pipeline": [{ "$addFields": { "cats": 20 } }]
+    },
+    {
+      "stage": "$addFields",
+      "name": "Add Element to an Array",
+      "pipeline": [
+        { "$match": { "_id": 1 } },
+        { "$addFields": { "homework": { "$concatArrays": ["$homework", [7]] } } }
+      ]
+    },
+    {
+      "stage": "$bucket",
+      "name": "Bucket by Year and Filter by Bucket Results",
+      "pipeline": [
+        {
+          "$bucket": {
+            "groupBy": "$year_born",
+            "boundaries": [1840, 1850, 1860, 1870, 1880],
+            "default": "Other",
+            "output": {
+              "count": { "$sum": 1 },
+              "artists": {
+                "$push": {
+                  "name": { "$concat": ["$first_name", " ", "$last_name"] },
+                  "year_born": "$year_born"
+                }
+              }
+            }
+          }
+        },
+        { "$match": { "count": { "$gt": 3 } } }
+      ]
+    },
+    {
+      "stage": "$bucket",
+      "name": "Use $bucket with $facet to Bucket by Multiple Fields",
+      "pipeline": [
+        {
+          "$facet": {
+            "price": [
+              {
+                "$bucket": {
+                  "groupBy": "$price",
+                  "boundaries": [0, 200, 400],
+                  "default": "Other",
+                  "output": {
+                    "count": { "$sum": 1 },
+                    "artwork": { "$push": { "title": "$title", "price": "$price" } },
+                    "averagePrice": { "$avg": "$price" }
+                  }
+                }
+              }
+            ],
+            "year": [
+              {
+                "$bucket": {
+                  "groupBy": "$year",
+                  "boundaries": [1890, 1910, 1920, 1940],
+                  "default": "Unknown",
+                  "output": {
+                    "count": { "$sum": 1 },
+                    "artwork": { "$push": { "title": "$title", "year": "$year" } }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$bucketAuto",
+      "name": "Single Facet Aggregation",
+      "pipeline": [{ "$bucketAuto": { "groupBy": "$price", "buckets": 4 } }]
+    },
+    { "stage": "$changeStream", "name": "Example", "pipeline": [{ "$changeStream": {} }] },
+    {
+      "stage": "$changeStreamSplitLargeEvent",
+      "name": "Example",
+      "pipeline": [{ "$changeStreamSplitLargeEvent": {} }]
+    },
+    {
+      "stage": "$collStats",
+      "name": "latencyStats Document",
+      "pipeline": [{ "$collStats": { "latencyStats": { "histograms": true } } }]
+    },
+    {
+      "stage": "$collStats",
+      "name": "storageStats Document",
+      "pipeline": [{ "$collStats": { "storageStats": {} } }]
+    },
+    {
+      "stage": "$collStats",
+      "name": "count Field",
+      "pipeline": [{ "$collStats": { "count": {} } }]
+    },
+    {
+      "stage": "$collStats",
+      "name": "queryExecStats Document",
+      "pipeline": [{ "$collStats": { "queryExecStats": {} } }]
+    },
+    {
+      "stage": "$count",
+      "name": "Example",
+      "pipeline": [{ "$match": { "score": { "$gt": 80 } } }, { "$count": "passing_scores" }]
+    },
+    {
+      "stage": "$currentOp",
+      "name": "Inactive Sessions",
+      "pipeline": [
+        { "$currentOp": { "allUsers": true, "idleSessions": true } },
+        { "$match": { "active": false, "transaction": { "$exists": true } } }
+      ]
+    },
+    {
+      "stage": "$currentOp",
+      "name": "Sampled Queries",
+      "pipeline": [
+        { "$currentOp": { "allUsers": true, "localOps": true } },
+        { "$match": { "desc": "query analyzer" } }
+      ]
+    },
+    {
+      "stage": "$densify",
+      "name": "Densify Time Series Data",
+      "pipeline": [
+        {
+          "$densify": {
+            "field": "timestamp",
+            "range": {
+              "step": 1,
+              "unit": "hour",
+              "bounds": [{ "$date": "2021-05-18T00:00:00Z" }, { "$date": "2021-05-18T08:00:00Z" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$densify",
+      "name": "Densifiction with Partitions",
+      "pipeline": [
+        {
+          "$densify": {
+            "field": "altitude",
+            "partitionByFields": ["variety"],
+            "range": { "bounds": "full", "step": 200 }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$documents",
+      "name": "Test a Pipeline Stage",
+      "pipeline": [
+        { "$documents": [{ "x": 10 }, { "x": 2 }, { "x": 5 }] },
+        { "$bucketAuto": { "groupBy": "$x", "buckets": 4 } }
+      ]
+    },
+    {
+      "stage": "$documents",
+      "name": "Use a $documents Stage in a $lookup Stage",
+      "pipeline": [
+        { "$match": {} },
+        {
+          "$lookup": {
+            "localField": "zip",
+            "foreignField": "zip_id",
+            "as": "city_state",
+            "pipeline": [
+              {
+                "$documents": [
+                  { "zip_id": 94301, "name": "Palo Alto, CA" },
+                  { "zip_id": 10019, "name": "New York, NY" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$facet",
+      "name": "Example",
+      "pipeline": [
+        {
+          "$facet": {
+            "categorizedByTags": [{ "$unwind": { "path": "$tags" } }, { "$sortByCount": "$tags" }],
+            "categorizedByPrice": [
+              { "$match": { "price": { "$exists": true } } },
+              {
+                "$bucket": {
+                  "groupBy": "$price",
+                  "boundaries": [0, 150, 200, 300, 400],
+                  "default": "Other",
+                  "output": { "count": { "$sum": 1 }, "titles": { "$push": "$title" } }
+                }
+              }
+            ],
+            "categorizedByYears(Auto)": [{ "$bucketAuto": { "groupBy": "$year", "buckets": 4 } }]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$fill",
+      "name": "Fill Missing Field Values with a Constant Value",
+      "pipeline": [
+        {
+          "$fill": {
+            "output": {
+              "bootsSold": { "value": 0 },
+              "sandalsSold": { "value": 0 },
+              "sneakersSold": { "value": 0 }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$fill",
+      "name": "Fill Missing Field Values with Linear Interpolation",
+      "pipeline": [
+        { "$fill": { "sortBy": { "time": 1 }, "output": { "price": { "method": "linear" } } } }
+      ]
+    },
+    {
+      "stage": "$fill",
+      "name": "Fill Missing Field Values Based on the Last Observed Value",
+      "pipeline": [
+        { "$fill": { "sortBy": { "date": 1 }, "output": { "score": { "method": "locf" } } } }
+      ]
+    },
+    {
+      "stage": "$fill",
+      "name": "Fill Data for Distinct Partitions",
+      "pipeline": [
+        {
+          "$fill": {
+            "sortBy": { "date": 1 },
+            "partitionBy": { "restaurant": "$restaurant" },
+            "output": { "score": { "method": "locf" } }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$fill",
+      "name": "Indicate if a Field was Populated Using $fill",
+      "pipeline": [
+        {
+          "$set": {
+            "valueExisted": { "$ifNull": [{ "$toBool": { "$toString": "$score" } }, false] }
+          }
+        },
+        { "$fill": { "sortBy": { "date": 1 }, "output": { "score": { "method": "locf" } } } }
+      ]
+    },
+    {
+      "stage": "$geoNear",
+      "name": "Maximum Distance",
+      "pipeline": [
+        {
+          "$geoNear": {
+            "near": { "type": "Point", "coordinates": [-73.99279, 40.719296] },
+            "distanceField": "dist.calculated",
+            "maxDistance": 2,
+            "query": { "category": "Parks" },
+            "includeLocs": "dist.location",
+            "spherical": true
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$geoNear",
+      "name": "Minimum Distance",
+      "pipeline": [
+        {
+          "$geoNear": {
+            "near": { "type": "Point", "coordinates": [-73.99279, 40.719296] },
+            "distanceField": "dist.calculated",
+            "minDistance": 2,
+            "query": { "category": "Parks" },
+            "includeLocs": "dist.location",
+            "spherical": true
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$geoNear",
+      "name": "with the let option",
+      "pipeline": [
+        {
+          "$geoNear": {
+            "near": "$$pt",
+            "distanceField": "distance",
+            "maxDistance": 2,
+            "query": { "category": "Parks" },
+            "includeLocs": "dist.location",
+            "spherical": true
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$geoNear",
+      "name": "with Bound let Option",
+      "pipeline": [
+        {
+          "$lookup": {
+            "from": "places",
+            "let": { "pt": "$location" },
+            "pipeline": [{ "$geoNear": { "near": "$$pt", "distanceField": "distance" } }],
+            "as": "joinedField"
+          }
+        },
+        { "$match": { "name": "Sara D. Roosevelt Park" } }
+      ]
+    },
+    {
+      "stage": "$geoNear",
+      "name": "Distance as a Constant Expression",
+      "pipeline": [
+        {
+          "$geoNear": {
+            "near": { "type": "Point", "coordinates": [-73.99279, 40.719296] },
+            "distanceField": "dist.calculated",
+            "minDistance": { "$add": [0, 1] },
+            "maxDistance": { "$add": [1, 1] },
+            "query": { "category": "Parks" },
+            "includeLocs": "dist.location",
+            "spherical": true
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$geoNear",
+      "name": "Specify Which Geospatial Index to Use",
+      "pipeline": [
+        {
+          "$geoNear": {
+            "near": { "type": "Point", "coordinates": [-73.98142, 40.71782] },
+            "key": "location",
+            "distanceField": "dist.calculated",
+            "query": { "category": "Parks" }
+          }
+        },
+        { "$limit": 5 }
+      ]
+    },
+    {
+      "stage": "$graphLookup",
+      "name": "Within a Single Collection",
+      "pipeline": [
+        {
+          "$graphLookup": {
+            "from": "employees",
+            "startWith": "$reportsTo",
+            "connectFromField": "reportsTo",
+            "connectToField": "name",
+            "as": "reportingHierarchy"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$graphLookup",
+      "name": "Across Multiple Collections",
+      "pipeline": [
+        {
+          "$graphLookup": {
+            "from": "airports",
+            "startWith": "$nearestAirport",
+            "connectFromField": "connects",
+            "connectToField": "airport",
+            "maxDepth": 2,
+            "depthField": "numConnections",
+            "as": "destinations"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$graphLookup",
+      "name": "With a Query Filter",
+      "pipeline": [
+        { "$match": { "name": "Tanya Jordan" } },
+        {
+          "$graphLookup": {
+            "from": "people",
+            "startWith": "$friends",
+            "connectFromField": "friends",
+            "connectToField": "name",
+            "as": "golfers",
+            "restrictSearchWithMatch": { "hobbies": "golf" }
+          }
+        },
+        { "$project": { "name": 1, "friends": 1, "connections who play golf": "$golfers.name" } }
+      ]
+    },
+    {
+      "stage": "$group",
+      "name": "Count the Number of Documents in a Collection",
+      "pipeline": [{ "$group": { "_id": null, "count": { "$count": {} } } }]
+    },
+    {
+      "stage": "$group",
+      "name": "Retrieve Distinct Values",
+      "pipeline": [{ "$group": { "_id": "$item" } }]
+    },
+    {
+      "stage": "$group",
+      "name": "Group by Item Having",
+      "pipeline": [
+        {
+          "$group": {
+            "_id": "$item",
+            "totalSaleAmount": { "$sum": { "$multiply": ["$price", "$quantity"] } }
+          }
+        },
+        { "$match": { "totalSaleAmount": { "$gte": 100 } } }
+      ]
+    },
+    {
+      "stage": "$group",
+      "name": "Calculate Count Sum and Average",
+      "pipeline": [
+        {
+          "$match": {
+            "date": {
+              "$gte": { "$date": "2014-01-01T00:00:00Z" },
+              "$lt": { "$date": "2015-01-01T00:00:00Z" }
+            }
+          }
+        },
+        {
+          "$group": {
+            "_id": { "$dateToString": { "format": "%Y-%m-%d", "date": "$date" } },
+            "totalSaleAmount": { "$sum": { "$multiply": ["$price", "$quantity"] } },
+            "averageQuantity": { "$avg": "$quantity" },
+            "count": { "$sum": 1 }
+          }
+        },
+        { "$sort": { "totalSaleAmount": -1 } }
+      ]
+    },
+    {
+      "stage": "$group",
+      "name": "Group by null",
+      "pipeline": [
+        {
+          "$group": {
+            "_id": null,
+            "totalSaleAmount": { "$sum": { "$multiply": ["$price", "$quantity"] } },
+            "averageQuantity": { "$avg": "$quantity" },
+            "count": { "$sum": 1 }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$group",
+      "name": "Pivot Data",
+      "pipeline": [{ "$group": { "_id": "$author", "books": { "$push": "$title" } } }]
+    },
+    {
+      "stage": "$group",
+      "name": "Group Documents by author",
+      "pipeline": [
+        { "$group": { "_id": "$author", "books": { "$push": "$$ROOT" } } },
+        { "$addFields": { "totalCopies": { "$sum": ["$books.copies"] } } }
+      ]
+    },
+    { "stage": "$indexStats", "name": "Example", "pipeline": [{ "$indexStats": {} }] },
+    { "stage": "$limit", "name": "Example", "pipeline": [{ "$limit": 5 }] },
+    {
+      "stage": "$listLocalSessions",
+      "name": "List All Local Sessions",
+      "pipeline": [{ "$listLocalSessions": { "allUsers": true } }]
+    },
+    {
+      "stage": "$listLocalSessions",
+      "name": "List All Local Sessions for the Specified Users",
+      "pipeline": [{ "$listLocalSessions": { "users": [{ "user": "myAppReader", "db": "test" }] } }]
+    },
+    {
+      "stage": "$listLocalSessions",
+      "name": "List All Local Sessions for the Current User",
+      "pipeline": [{ "$listLocalSessions": {} }]
+    },
+    {
+      "stage": "$listSampledQueries",
+      "name": "List Sampled Queries for All Collections",
+      "pipeline": [{ "$listSampledQueries": {} }]
+    },
+    {
+      "stage": "$listSampledQueries",
+      "name": "List Sampled Queries for A Specific Collection",
+      "pipeline": [{ "$listSampledQueries": { "namespace": "social.post" } }]
+    },
+    {
+      "stage": "$listSearchIndexes",
+      "name": "Return All Search Indexes",
+      "pipeline": [{ "$listSearchIndexes": {} }]
+    },
+    {
+      "stage": "$listSearchIndexes",
+      "name": "Return a Single Search Index by Name",
+      "pipeline": [{ "$listSearchIndexes": { "name": "synonym-mappings" } }]
+    },
+    {
+      "stage": "$listSearchIndexes",
+      "name": "Return a Single Search Index by id",
+      "pipeline": [{ "$listSearchIndexes": { "id": "6524096020da840844a4c4a7" } }]
+    },
+    {
+      "stage": "$listSessions",
+      "name": "List All Sessions",
+      "pipeline": [{ "$listSessions": { "allUsers": true } }]
+    },
+    {
+      "stage": "$listSessions",
+      "name": "List All Sessions for the Specified Users",
+      "pipeline": [{ "$listSessions": { "users": [{ "user": "myAppReader", "db": "test" }] } }]
+    },
+    {
+      "stage": "$listSessions",
+      "name": "List All Sessions for the Current User",
+      "pipeline": [{ "$listSessions": {} }]
+    },
+    {
+      "stage": "$lookup",
+      "name": "Perform a Single Equality Join with $lookup",
+      "pipeline": [
+        {
+          "$lookup": {
+            "from": "inventory",
+            "localField": "item",
+            "foreignField": "sku",
+            "as": "inventory_docs"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$lookup",
+      "name": "Use $lookup with an Array",
+      "pipeline": [
+        {
+          "$lookup": {
+            "from": "members",
+            "localField": "enrollmentlist",
+            "foreignField": "name",
+            "as": "enrollee_info"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$lookup",
+      "name": "Use $lookup with $mergeObjects",
+      "pipeline": [
+        {
+          "$lookup": {
+            "from": "items",
+            "localField": "item",
+            "foreignField": "item",
+            "as": "fromItems"
+          }
+        },
+        {
+          "$replaceRoot": {
+            "newRoot": { "$mergeObjects": [{ "$arrayElemAt": ["$fromItems", 0] }, "$$ROOT"] }
+          }
+        },
+        { "$project": { "fromItems": 0 } }
+      ]
+    },
+    {
+      "stage": "$lookup",
+      "name": "Perform Multiple Joins and a Correlated Subquery with $lookup",
+      "pipeline": [
+        {
+          "$lookup": {
+            "from": "warehouses",
+            "let": { "order_item": "$item", "order_qty": "$ordered" },
+            "pipeline": [
+              {
+                "$match": {
+                  "$expr": {
+                    "$and": [
+                      { "$eq": ["$stock_item", "$$order_item"] },
+                      { "$gte": ["$instock", "$$order_qty"] }
+                    ]
+                  }
+                }
+              },
+              { "$project": { "stock_item": 0, "_id": 0 } }
+            ],
+            "as": "stockdata"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$lookup",
+      "name": "Perform an Uncorrelated Subquery with $lookup",
+      "pipeline": [
+        {
+          "$lookup": {
+            "from": "holidays",
+            "pipeline": [
+              { "$match": { "year": 2018 } },
+              { "$project": { "_id": 0, "date": { "name": "$name", "date": "$date" } } },
+              { "$replaceRoot": { "newRoot": "$date" } }
+            ],
+            "as": "holidays"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$lookup",
+      "name": "Perform a Concise Correlated Subquery with $lookup",
+      "pipeline": [
+        {
+          "$lookup": {
+            "from": "restaurants",
+            "localField": "restaurant_name",
+            "foreignField": "name",
+            "let": { "orders_drink": "$drink" },
+            "pipeline": [{ "$match": { "$expr": { "$in": ["$$orders_drink", "$beverages"] } } }],
+            "as": "matches"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$match",
+      "name": "Equality Match",
+      "pipeline": [{ "$match": { "author": "dave" } }]
+    },
+    {
+      "stage": "$match",
+      "name": "Perform a Count",
+      "pipeline": [
+        {
+          "$match": {
+            "$or": [{ "score": { "$gt": 70, "$lt": 90 } }, { "views": { "$gte": 1000 } }]
+          }
+        },
+        { "$group": { "_id": null, "count": { "$sum": 1 } } }
+      ]
+    },
+    {
+      "stage": "$merge",
+      "name": "On-Demand Materialized View Initial Creation",
+      "pipeline": [
+        {
+          "$group": {
+            "_id": { "fiscal_year": "$fiscal_year", "dept": "$dept" },
+            "salaries": { "$sum": "$salary" }
+          }
+        },
+        {
+          "$merge": {
+            "into": { "db": "reporting", "coll": "budgets" },
+            "on": "_id",
+            "whenMatched": "replace",
+            "whenNotMatched": "insert"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$merge",
+      "name": "On-Demand Materialized View Update Replace Data",
+      "pipeline": [
+        { "$match": { "fiscal_year": { "$gte": 2019 } } },
+        {
+          "$group": {
+            "_id": { "fiscal_year": "$fiscal_year", "dept": "$dept" },
+            "salaries": { "$sum": "$salary" }
+          }
+        },
+        {
+          "$merge": {
+            "into": { "db": "reporting", "coll": "budgets" },
+            "on": "_id",
+            "whenMatched": "replace",
+            "whenNotMatched": "insert"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$merge",
+      "name": "Only Insert New Data",
+      "pipeline": [
+        { "$match": { "fiscal_year": 2019 } },
+        {
+          "$group": {
+            "_id": { "fiscal_year": "$fiscal_year", "dept": "$dept" },
+            "employees": { "$push": "$employee" }
+          }
+        },
+        {
+          "$project": {
+            "_id": 0,
+            "dept": "$_id.dept",
+            "fiscal_year": "$_id.fiscal_year",
+            "employees": 1
+          }
+        },
+        {
+          "$merge": {
+            "into": { "db": "reporting", "coll": "orgArchive" },
+            "on": ["dept", "fiscal_year"],
+            "whenMatched": "fail"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$merge",
+      "name": "Merge Results from Multiple Collections",
+      "pipeline": [
+        { "$group": { "_id": "$quarter", "purchased": { "$sum": "$qty" } } },
+        {
+          "$merge": {
+            "into": "quarterlyreport",
+            "on": "_id",
+            "whenMatched": "merge",
+            "whenNotMatched": "insert"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$merge",
+      "name": "Use the Pipeline to Customize the Merge",
+      "pipeline": [
+        {
+          "$match": {
+            "date": {
+              "$gte": { "$date": "2019-05-07T00:00:00Z" },
+              "$lt": { "$date": "2019-05-08T00:00:00Z" }
+            }
+          }
+        },
+        {
+          "$project": {
+            "_id": { "$dateToString": { "format": "%Y-%m", "date": "$date" } },
+            "thumbsup": 1,
+            "thumbsdown": 1
+          }
+        },
+        {
+          "$merge": {
+            "into": "monthlytotals",
+            "on": "_id",
+            "whenMatched": [
+              {
+                "$addFields": {
+                  "thumbsup": { "$add": ["$thumbsup", "$$new.thumbsup"] },
+                  "thumbsdown": { "$add": ["$thumbsdown", "$$new.thumbsdown"] }
+                }
+              }
+            ],
+            "whenNotMatched": "insert"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$merge",
+      "name": "Use Variables to Customize the Merge",
+      "pipeline": [
+        {
+          "$merge": {
+            "into": "cakeSales",
+            "let": { "year": "2020" },
+            "whenMatched": [{ "$addFields": { "salesYear": "$$year" } }]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$out",
+      "name": "Output to Same Database",
+      "pipeline": [
+        { "$group": { "_id": "$author", "books": { "$push": "$title" } } },
+        { "$out": { "coll": "authors" } }
+      ]
+    },
+    {
+      "stage": "$out",
+      "name": "Output to a Different Database",
+      "pipeline": [
+        { "$group": { "_id": "$author", "books": { "$push": "$title" } } },
+        { "$out": { "db": "reporting", "coll": "authors" } }
+      ]
+    },
+    {
+      "stage": "$out",
+      "name": "Output to a Time Series Collection",
+      "pipeline": [
+        {
+          "$out": {
+            "db": "reporting",
+            "coll": "sensorData",
+            "timeseries": {
+              "timeField": "timestamp",
+              "metaField": "sensorId",
+              "granularity": "hours"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$planCacheStats",
+      "name": "Return Information for All Entries in the Query Cache",
+      "pipeline": [{ "$planCacheStats": {} }]
+    },
+    {
+      "stage": "$planCacheStats",
+      "name": "Find Cache Entry Details for a Query Hash",
+      "pipeline": [{ "$planCacheStats": {} }, { "$match": { "planCacheKey": "B1435201" } }]
+    },
+    {
+      "stage": "$project",
+      "name": "Include Specific Fields in Output Documents",
+      "pipeline": [{ "$project": { "title": 1, "author": 1 } }]
+    },
+    {
+      "stage": "$project",
+      "name": "Suppress id Field in the Output Documents",
+      "pipeline": [{ "$project": { "_id": 0, "title": 1, "author": 1 } }]
+    },
+    {
+      "stage": "$project",
+      "name": "Exclude Fields from Output Documents",
+      "pipeline": [{ "$project": { "lastModified": 0 } }]
+    },
+    {
+      "stage": "$project",
+      "name": "Exclude Fields from Embedded Documents",
+      "pipeline": [
+        { "$project": { "author.first": 0, "lastModified": 0 } },
+        { "$project": { "author": { "first": 0 }, "lastModified": 0 } }
+      ]
+    },
+    {
+      "stage": "$project",
+      "name": "Conditionally Exclude Fields",
+      "pipeline": [
+        {
+          "$project": {
+            "title": 1,
+            "author.first": 1,
+            "author.last": 1,
+            "author.middle": {
+              "$cond": {
+                "if": { "$eq": ["", "$author.middle"] },
+                "then": "$$REMOVE",
+                "else": "$author.middle"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$project",
+      "name": "Include Specific Fields from Embedded Documents",
+      "pipeline": [{ "$project": { "stop.title": 1 } }, { "$project": { "stop": { "title": 1 } } }]
+    },
+    {
+      "stage": "$project",
+      "name": "Include Computed Fields",
+      "pipeline": [
+        {
+          "$project": {
+            "title": 1,
+            "isbn": {
+              "prefix": { "$substr": ["$isbn", 0, 3] },
+              "group": { "$substr": ["$isbn", 3, 2] },
+              "publisher": { "$substr": ["$isbn", 5, 4] },
+              "title": { "$substr": ["$isbn", 9, 3] },
+              "checkDigit": { "$substr": ["$isbn", 12, 1] }
+            },
+            "lastName": "$author.last",
+            "copiesSold": "$copies"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$project",
+      "name": "Project New Array Fields",
+      "pipeline": [{ "$project": { "myArray": ["$x", "$y"] } }]
+    },
+    {
+      "stage": "$rankFusion",
+      "name": "Example",
+      "pipeline": [
+        {
+          "$rankFusion": {
+            "input": {
+              "pipelines": {
+                "searchPlot": [
+                  {
+                    "$search": { "index": "default", "text": { "query": "space", "path": "plot" } }
+                  }
+                ],
+                "searchGenre": [
+                  {
+                    "$search": {
+                      "index": "default",
+                      "text": { "query": "adventure", "path": "genres" }
+                    }
+                  }
+                ]
+              }
+            },
+            "combination": { "weights": { "searchPlot": 0.6, "searchGenre": 0.4 } },
+            "scoreDetails": true
+          }
+        },
+        { "$addFields": { "scoreDetails": { "$meta": "searchScoreDetails" } } }
+      ]
+    },
+    {
+      "stage": "$redact",
+      "name": "Evaluate Access at Every Document Level",
+      "pipeline": [
+        { "$match": { "year": 2014 } },
+        {
+          "$redact": {
+            "$cond": {
+              "if": { "$gt": [{ "$size": { "$setIntersection": ["$tags", ["STLW", "G"]] } }, 0] },
+              "then": "$$DESCEND",
+              "else": "$$PRUNE"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$redact",
+      "name": "Exclude All Fields at a Given Level",
+      "pipeline": [
+        { "$match": { "status": "A" } },
+        {
+          "$redact": {
+            "$cond": { "if": { "$eq": ["$level", 5] }, "then": "$$PRUNE", "else": "$$DESCEND" }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$replaceRoot",
+      "name": "with an Embedded Document Field",
+      "pipeline": [
+        {
+          "$replaceRoot": {
+            "newRoot": {
+              "$mergeObjects": [{ "dogs": 0, "cats": 0, "birds": 0, "fish": 0 }, "$pets"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$replaceRoot",
+      "name": "with a Document Nested in an Array",
+      "pipeline": [
+        { "$unwind": { "path": "$grades" } },
+        { "$match": { "grades.grade": { "$gte": 90 } } },
+        { "$replaceRoot": { "newRoot": "$grades" } }
+      ]
+    },
+    {
+      "stage": "$replaceRoot",
+      "name": "with a newly created document",
+      "pipeline": [
+        {
+          "$replaceRoot": {
+            "newRoot": { "full_name": { "$concat": ["$first_name", " ", "$last_name"] } }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$replaceRoot",
+      "name": "with a New Document Created from $$ROOT and a Default Document",
+      "pipeline": [
+        {
+          "$replaceRoot": {
+            "newRoot": {
+              "$mergeObjects": [
+                { "_id": "", "name": "", "email": "", "cell": "", "home": "" },
+                "$$ROOT"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$replaceWith",
+      "name": "an Embedded Document Field",
+      "pipeline": [
+        {
+          "$replaceWith": {
+            "$mergeObjects": [{ "dogs": 0, "cats": 0, "birds": 0, "fish": 0 }, "$pets"]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$replaceWith",
+      "name": "a Document Nested in an Array",
+      "pipeline": [
+        { "$unwind": { "path": "$grades" } },
+        { "$match": { "grades.grade": { "$gte": 90 } } },
+        { "$replaceWith": "$grades" }
+      ]
+    },
+    {
+      "stage": "$replaceWith",
+      "name": "a Newly Created Document",
+      "pipeline": [
+        { "$match": { "status": "C" } },
+        {
+          "$replaceWith": {
+            "_id": "$_id",
+            "item": "$item",
+            "amount": { "$multiply": ["$price", "$quantity"] },
+            "status": "Complete",
+            "asofDate": "$$NOW"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$replaceWith",
+      "name": "a New Document Created from $$ROOT and a Default Document",
+      "pipeline": [
+        {
+          "$replaceWith": {
+            "$mergeObjects": [
+              { "_id": "", "name": "", "email": "", "cell": "", "home": "" },
+              "$$ROOT"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$rerank",
+      "name": "Example",
+      "pipeline": [
+        { "$match": { "plot": { "$exists": true, "$type": ["string"] } } },
+        { "$sort": { "released": -1 } },
+        {
+          "$rerank": {
+            "model": "rerank-2.5",
+            "query": {
+              "text": "a group of heroes band together to stop a powerful enemy and save the world\n"
+            },
+            "numDocsToRerank": 100,
+            "path": ["title", "plot"]
+          }
+        },
+        { "$addFields": { "rerankScore": { "$meta": "score" } } },
+        { "$limit": 10 },
+        { "$project": { "_id": 0, "title": 1, "plot": 1, "rerankScore": 1 } }
+      ]
+    },
+    { "stage": "$sample", "name": "Example", "pipeline": [{ "$sample": { "size": 3 } }] },
+    {
+      "stage": "$score",
+      "name": "Example",
+      "pipeline": [{ "$score": { "score": { "$meta": "vectorSearchScore" } } }]
+    },
+    {
+      "stage": "$scoreFusion",
+      "name": "Example",
+      "pipeline": [
+        {
+          "$scoreFusion": {
+            "input": {
+              "pipelines": {
+                "searchOne": [
+                  {
+                    "$vectorSearch": {
+                      "index": "vector_index",
+                      "path": "plot_embedding",
+                      "queryVector": [-0.0016261312, -0.028070757, -0.011342932],
+                      "numCandidates": 150,
+                      "limit": 10
+                    }
+                  }
+                ],
+                "searchTwo": [
+                  {
+                    "$search": {
+                      "index": "<INDEX_NAME>",
+                      "text": { "query": "<QUERY_TERM>", "path": "<FIELD_NAME>" }
+                    }
+                  }
+                ]
+              },
+              "normalization": "sigmoid"
+            },
+            "combination": {
+              "method": "expression",
+              "expression": { "$sum": [{ "$multiply": ["$$searchOne", 10] }, "$$searchTwo"] }
+            },
+            "scoreDetails": true
+          }
+        },
+        {
+          "$project": {
+            "_id": 1,
+            "title": 1,
+            "plot": 1,
+            "scoreDetails": { "$meta": "scoreDetails" }
+          }
+        },
+        { "$limit": 20 }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Example",
+      "pipeline": [
+        {
+          "$search": {
+            "near": {
+              "path": "released",
+              "origin": { "$date": "2011-09-01T00:00:00Z" },
+              "pivot": 7776000000
+            }
+          }
+        },
+        { "$project": { "_id": 0, "title": 1, "released": 1 } },
+        { "$limit": 5 },
+        { "$facet": { "docs": [], "meta": [{ "$replaceWith": "$$SEARCH_META" }, { "$limit": 1 }] } }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Date Search and Sort",
+      "pipeline": [
+        {
+          "$search": {
+            "range": {
+              "path": "released",
+              "gt": { "$date": "2010-01-01T00:00:00Z" },
+              "lt": { "$date": "2015-01-01T00:00:00Z" }
+            },
+            "sort": { "released": -1 }
+          }
+        },
+        { "$limit": 5 },
+        { "$project": { "_id": 0, "title": 1, "released": 1 } }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Number Search and Sort",
+      "pipeline": [
+        {
+          "$search": { "range": { "path": "awards.wins", "gt": 3 }, "sort": { "awards.wins": -1 } }
+        },
+        { "$limit": 5 },
+        { "$project": { "_id": 0, "title": 1, "awards.wins": 1 } }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Sort by score",
+      "pipeline": [
+        {
+          "$search": {
+            "text": { "path": "title", "query": "story" },
+            "sort": { "score": { "$meta": "searchScore", "order": 1 } }
+          }
+        },
+        { "$limit": 5 },
+        { "$project": { "_id": 0, "title": 1, "score": { "$meta": "searchScore" } } }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Paginate results after a token",
+      "pipeline": [
+        {
+          "$search": {
+            "text": { "path": "title", "query": "war" },
+            "sort": { "score": { "$meta": "searchScore" }, "released": 1 },
+            "searchAfter": "CMtJGgYQuq+ngwgaCSkAjBYH7AAAAA=="
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Paginate results before a token",
+      "pipeline": [
+        {
+          "$search": {
+            "text": { "path": "title", "query": "war" },
+            "sort": { "score": { "$meta": "searchScore" }, "released": 1 },
+            "searchBefore": "CJ6kARoGELqvp4MIGgkpACDA3U8BAAA="
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Count results",
+      "pipeline": [
+        {
+          "$search": {
+            "near": {
+              "path": "released",
+              "origin": { "$date": "2011-09-01T00:00:00Z" },
+              "pivot": 7776000000
+            },
+            "count": { "type": "total" }
+          }
+        },
+        { "$project": { "meta": "$$SEARCH_META", "title": 1, "released": 1 } },
+        { "$limit": 2 }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Track Search terms",
+      "pipeline": [
+        {
+          "$search": {
+            "text": { "query": "summer", "path": "title" },
+            "tracking": { "searchTerms": "summer" }
+          }
+        },
+        { "$limit": 5 },
+        { "$project": { "_id": 0, "title": 1 } }
+      ]
+    },
+    {
+      "stage": "$search",
+      "name": "Return Stored Source Fields",
+      "pipeline": [
+        {
+          "$search": {
+            "text": { "query": "baseball", "path": "title" },
+            "returnStoredSource": true
+          }
+        },
+        {
+          "$match": {
+            "$or": [{ "imdb.rating": { "$gt": 8.2 } }, { "imdb.votes": { "$gte": 4500 } }]
+          }
+        },
+        {
+          "$lookup": {
+            "from": "movies",
+            "localField": "_id",
+            "foreignField": "_id",
+            "as": "document"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$searchMeta",
+      "name": "Example",
+      "pipeline": [
+        {
+          "$searchMeta": {
+            "range": { "path": "year", "gte": 1998, "lt": 1999 },
+            "count": { "type": "total" }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$searchMeta",
+      "name": "Year Facet",
+      "pipeline": [
+        {
+          "$searchMeta": {
+            "facet": {
+              "operator": { "range": { "path": "year", "gte": 1980, "lte": 2000 } },
+              "facets": {
+                "yearFacet": {
+                  "type": "number",
+                  "path": "year",
+                  "boundaries": [1980, 1990, 2000],
+                  "default": "other"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$searchMeta",
+      "name": "Date Facet",
+      "pipeline": [
+        {
+          "$searchMeta": {
+            "facet": {
+              "operator": {
+                "range": {
+                  "path": "released",
+                  "gte": { "$date": "2000-01-01T00:00:00Z" },
+                  "lte": { "$date": "2015-01-31T00:00:00Z" }
+                }
+              },
+              "facets": {
+                "yearFacet": {
+                  "type": "date",
+                  "path": "released",
+                  "boundaries": [
+                    { "$date": "2000-01-01T00:00:00Z" },
+                    { "$date": "2005-01-01T00:00:00Z" },
+                    { "$date": "2010-01-01T00:00:00Z" },
+                    { "$date": "2015-01-01T00:00:00Z" }
+                  ],
+                  "default": "other"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$searchMeta",
+      "name": "Metadata Results",
+      "pipeline": [
+        {
+          "$searchMeta": {
+            "facet": {
+              "operator": {
+                "range": {
+                  "path": "released",
+                  "gte": { "$date": "2000-01-01T00:00:00Z" },
+                  "lte": { "$date": "2015-01-31T00:00:00Z" }
+                }
+              },
+              "facets": {
+                "directorsFacet": { "type": "string", "path": "directors", "numBuckets": 7 },
+                "yearFacet": {
+                  "type": "number",
+                  "path": "year",
+                  "boundaries": [2000, 2005, 2010, 2015]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$searchMeta",
+      "name": "Autocomplete Bucket Results through Facet Queries",
+      "pipeline": [
+        {
+          "$searchMeta": {
+            "facet": {
+              "operator": { "autocomplete": { "path": "title", "query": "Gravity" } },
+              "facets": { "titleFacet": { "type": "string", "path": "title" } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$set",
+      "name": "Using Two $set Stages",
+      "pipeline": [
+        {
+          "$set": { "totalHomework": { "$sum": ["$homework"] }, "totalQuiz": { "$sum": ["$quiz"] } }
+        },
+        { "$set": { "totalScore": { "$add": ["$totalHomework", "$totalQuiz", "$extraCredit"] } } }
+      ]
+    },
+    {
+      "stage": "$set",
+      "name": "Adding Fields to an Embedded Document",
+      "pipeline": [{ "$set": { "specs.fuel_type": "unleaded" } }]
+    },
+    {
+      "stage": "$set",
+      "name": "Overwriting an existing field",
+      "pipeline": [{ "$set": { "cats": 20 } }]
+    },
+    {
+      "stage": "$set",
+      "name": "Add Element to an Array",
+      "pipeline": [
+        { "$match": { "_id": 1 } },
+        { "$set": { "homework": { "$concatArrays": ["$homework", [7]] } } }
+      ]
+    },
+    {
+      "stage": "$set",
+      "name": "Creating a New Field with Existing Fields",
+      "pipeline": [{ "$set": { "quizAverage": { "$avg": ["$quiz"] } } }]
+    },
+    {
+      "stage": "$setWindowFields",
+      "name": "Use Documents Window to Obtain Cumulative Quantity for Each State",
+      "pipeline": [
+        {
+          "$setWindowFields": {
+            "partitionBy": "$state",
+            "sortBy": { "orderDate": 1 },
+            "output": {
+              "cumulativeQuantityForState": {
+                "$sum": "$quantity",
+                "window": { "documents": ["unbounded", "current"] }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$setWindowFields",
+      "name": "Use Documents Window to Obtain Cumulative Quantity for Each Year",
+      "pipeline": [
+        {
+          "$setWindowFields": {
+            "partitionBy": { "$year": { "date": "$orderDate" } },
+            "sortBy": { "orderDate": 1 },
+            "output": {
+              "cumulativeQuantityForYear": {
+                "$sum": "$quantity",
+                "window": { "documents": ["unbounded", "current"] }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$setWindowFields",
+      "name": "Use Documents Window to Obtain Moving Average Quantity for Each Year",
+      "pipeline": [
+        {
+          "$setWindowFields": {
+            "partitionBy": { "$year": { "date": "$orderDate" } },
+            "sortBy": { "orderDate": 1 },
+            "output": {
+              "averageQuantity": { "$avg": "$quantity", "window": { "documents": [-1, 0] } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$setWindowFields",
+      "name": "Use Documents Window to Obtain Cumulative and Maximum Quantity for Each Year",
+      "pipeline": [
+        {
+          "$setWindowFields": {
+            "partitionBy": { "$year": { "date": "$orderDate" } },
+            "sortBy": { "orderDate": 1 },
+            "output": {
+              "cumulativeQuantityForYear": {
+                "$sum": "$quantity",
+                "window": { "documents": ["unbounded", "current"] }
+              },
+              "maximumQuantityForYear": {
+                "$max": "$quantity",
+                "window": { "documents": ["unbounded", "unbounded"] }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$setWindowFields",
+      "name": "Range Window Example",
+      "pipeline": [
+        {
+          "$setWindowFields": {
+            "partitionBy": "$state",
+            "sortBy": { "price": 1 },
+            "output": {
+              "quantityFromSimilarOrders": { "$sum": "$quantity", "window": { "range": [-10, 10] } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$setWindowFields",
+      "name": "Use a Time Range Window with a Positive Upper Bound",
+      "pipeline": [
+        {
+          "$setWindowFields": {
+            "partitionBy": "$state",
+            "sortBy": { "orderDate": 1 },
+            "output": {
+              "recentOrders": {
+                "$push": "$orderDate",
+                "window": { "range": ["unbounded", 10], "unit": "month" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$setWindowFields",
+      "name": "Use a Time Range Window with a Negative Upper Bound",
+      "pipeline": [
+        {
+          "$setWindowFields": {
+            "partitionBy": "$state",
+            "sortBy": { "orderDate": 1 },
+            "output": {
+              "recentOrders": {
+                "$push": "$orderDate",
+                "window": { "range": ["unbounded", -10], "unit": "month" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$shardedDataDistribution",
+      "name": "Example",
+      "pipeline": [{ "$shardedDataDistribution": {} }]
+    },
+    { "stage": "$skip", "name": "Example", "pipeline": [{ "$skip": 5 }] },
+    {
+      "stage": "$sort",
+      "name": "Ascending Descending Sort",
+      "pipeline": [{ "$sort": { "age": -1, "posts": 1 } }]
+    },
+    {
+      "stage": "$sort",
+      "name": "Text Score Metadata Sort",
+      "pipeline": [
+        { "$match": { "$text": { "$search": "operating" } } },
+        { "$sort": { "score": { "$meta": "textScore" }, "posts": -1 } }
+      ]
+    },
+    {
+      "stage": "$sortByCount",
+      "name": "Example",
+      "pipeline": [{ "$unwind": { "path": "$tags" } }, { "$sortByCount": "$tags" }]
+    },
+    {
+      "stage": "$unionWith",
+      "name": "Report 1 All Sales by Year and Stores and Items",
+      "pipeline": [
+        { "$set": { "_id": "2017" } },
+        { "$unionWith": { "coll": "sales_2018", "pipeline": [{ "$set": { "_id": "2018" } }] } },
+        { "$unionWith": { "coll": "sales_2019", "pipeline": [{ "$set": { "_id": "2019" } }] } },
+        { "$unionWith": { "coll": "sales_2020", "pipeline": [{ "$set": { "_id": "2020" } }] } },
+        { "$sort": { "_id": 1, "store": 1, "item": 1 } }
+      ]
+    },
+    {
+      "stage": "$unionWith",
+      "name": "Report 2 Aggregated Sales by Items",
+      "pipeline": [
+        { "$unionWith": { "coll": "sales_2018" } },
+        { "$unionWith": { "coll": "sales_2019" } },
+        { "$unionWith": { "coll": "sales_2020" } },
+        { "$group": { "_id": "$item", "total": { "$sum": "$quantity" } } },
+        { "$sort": { "total": -1 } }
+      ]
+    },
+    { "stage": "$unset", "name": "Remove a Single Field", "pipeline": [{ "$unset": ["copies"] }] },
+    {
+      "stage": "$unset",
+      "name": "Remove Top-Level Fields",
+      "pipeline": [{ "$unset": ["isbn", "copies"] }]
+    },
+    {
+      "stage": "$unset",
+      "name": "Remove Embedded Fields",
+      "pipeline": [{ "$unset": ["isbn", "author.first", "copies.warehouse"] }]
+    },
+    {
+      "stage": "$unwind",
+      "name": "Unwind Array",
+      "pipeline": [{ "$unwind": { "path": "$sizes" } }]
+    },
+    {
+      "stage": "$unwind",
+      "name": "preserveNullAndEmptyArrays",
+      "pipeline": [{ "$unwind": { "path": "$sizes", "preserveNullAndEmptyArrays": true } }]
+    },
+    {
+      "stage": "$unwind",
+      "name": "includeArrayIndex",
+      "pipeline": [{ "$unwind": { "path": "$sizes", "includeArrayIndex": "arrayIndex" } }]
+    },
+    {
+      "stage": "$unwind",
+      "name": "Group by Unwound Values",
+      "pipeline": [
+        { "$unwind": { "path": "$sizes", "preserveNullAndEmptyArrays": true } },
+        { "$group": { "_id": "$sizes", "averagePrice": { "$avg": "$price" } } },
+        { "$sort": { "averagePrice": -1 } }
+      ]
+    },
+    {
+      "stage": "$unwind",
+      "name": "Unwind Embedded Arrays",
+      "pipeline": [
+        { "$unwind": { "path": "$items" } },
+        { "$unwind": { "path": "$items.tags" } },
+        {
+          "$group": {
+            "_id": "$items.tags",
+            "totalSalesAmount": { "$sum": { "$multiply": ["$items.price", "$items.quantity"] } }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$vectorSearch",
+      "name": "ANN Basic",
+      "pipeline": [
+        {
+          "$vectorSearch": {
+            "index": "vector_index",
+            "path": "plot_embedding",
+            "queryVector": [-0.0016261312, -0.028070757, -0.011342932],
+            "numCandidates": 150,
+            "limit": 10
+          }
+        },
+        {
+          "$project": { "_id": 0, "plot": 1, "title": 1, "score": { "$meta": "vectorSearchScore" } }
+        }
+      ]
+    },
+    {
+      "stage": "$vectorSearch",
+      "name": "ANN without numCandidates",
+      "pipeline": [
+        {
+          "$vectorSearch": {
+            "index": "vector_index",
+            "path": "plot_embedding",
+            "queryVector": [-0.0016261312, -0.028070757, -0.011342932],
+            "limit": 10
+          }
+        },
+        {
+          "$project": { "_id": 0, "plot": 1, "title": 1, "score": { "$meta": "vectorSearchScore" } }
+        }
+      ]
+    },
+    {
+      "stage": "$vectorSearch",
+      "name": "ANN Filter",
+      "pipeline": [
+        {
+          "$vectorSearch": {
+            "index": "vector_index",
+            "path": "plot_embedding",
+            "filter": { "$and": [{ "year": { "$lt": 1975 } }] },
+            "queryVector": [0.02421053, -0.022372592, -0.006231137],
+            "numCandidates": 150,
+            "limit": 10
+          }
+        },
+        {
+          "$project": {
+            "_id": 0,
+            "title": 1,
+            "plot": 1,
+            "year": 1,
+            "score": { "$meta": "vectorSearchScore" }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$vectorSearch",
+      "name": "ENN",
+      "pipeline": [
+        {
+          "$vectorSearch": {
+            "index": "vector_index",
+            "path": "plot_embedding",
+            "queryVector": [-0.006954097, -0.009932499, -0.001311474],
+            "exact": true,
+            "limit": 10
+          }
+        },
+        {
+          "$project": { "_id": 0, "plot": 1, "title": 1, "score": { "$meta": "vectorSearchScore" } }
+        }
+      ]
+    },
+    {
+      "stage": "$vectorSearch",
+      "name": "Stored Source",
+      "pipeline": [
+        {
+          "$vectorSearch": {
+            "index": "vector_index",
+            "path": "plot_embedding",
+            "queryVector": [-0.03994801267981529, -0.016522614285349846, -0.008775344118475914],
+            "filter": {
+              "$and": [
+                { "year": { "$gt": 1970 } },
+                { "year": { "$lt": 2020 } },
+                { "genres": { "$in": ["Action", "Drama", "Comedy"] } }
+              ]
+            },
+            "limit": 10,
+            "numCandidates": 1000,
+            "returnStoredSource": true
+          }
+        },
+        {
+          "$project": {
+            "_id": 0,
+            "plot": 1,
+            "title": 1,
+            "genres": 1,
+            "score": { "$meta": "vectorSearchScore" }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$vectorSearch",
+      "name": "Nested field",
+      "pipeline": [
+        {
+          "$vectorSearch": {
+            "index": "vector_index",
+            "filter": { "reviews.date": { "$gte": { "$date": "2000-01-01T00:00:00Z" } } },
+            "parentFilter": {
+              "address.country": { "$in": ["United States"] },
+              "bedrooms": { "$gte": 2, "$lte": 3 },
+              "property_type": { "$in": ["House", "Apartment"] }
+            },
+            "path": "reviews.comments_embedding",
+            "queryVector": [0.010745884850621223, -0.035673413425683975, -0.09298479557037354],
+            "numCandidates": 100,
+            "limit": 5,
+            "nestedOptions": { "scoreMode": "avg" }
+          }
+        },
+        {
+          "$project": {
+            "_id": 0,
+            "name": 1,
+            "address": 1,
+            "neighborhood_overview": 1,
+            "bedrooms": 1,
+            "property_type": 1,
+            "reviews.comments": 1,
+            "score": { "$meta": "vectorSearchScore" }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "$vectorSearch",
+      "name": "Automated Embedding",
+      "pipeline": [
+        {
+          "$vectorSearch": {
+            "index": "vector_index",
+            "path": "plot_embedding",
+            "query": "time travel",
+            "numCandidates": 150,
+            "limit": 10
+          }
+        },
+        {
+          "$project": { "_id": 0, "plot": 1, "title": 1, "score": { "$meta": "vectorSearchScore" } }
+        }
+      ]
+    },
+    {
+      "stage": "$vectorSearch",
+      "name": "Automated Embedding with model override",
+      "pipeline": [
+        {
+          "$vectorSearch": {
+            "index": "vector_index",
+            "path": "plot_embedding",
+            "query": "time travel",
+            "model": "voyage-3-lite",
+            "numCandidates": 150,
+            "limit": 10
+          }
+        },
+        {
+          "$project": { "_id": 0, "plot": 1, "title": 1, "score": { "$meta": "vectorSearchScore" } }
+        }
+      ]
+    }
+  ]
+}

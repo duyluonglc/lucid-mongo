@@ -535,6 +535,10 @@ export class ModelQueryBuilder<
     return true
   }
 
+  $toPipeline(): Document[] {
+    return this.toPipeline()
+  }
+
   $fetch(): Promise<Document[]> {
     return this.fetchDocuments()
   }

@@ -10,12 +10,14 @@
   "files": [
     "build",
     "!build/bin",
+    "!build/scripts",
     "!build/tests",
     "THIRD_PARTY_NOTICES.md"
   ],
   "exports": {
     ".": "./build/index.js",
     "./database": "./build/src/database/main.js",
+    "./mql": "./build/src/mql/main.js",
     "./orm": "./build/src/orm/main.js",
     "./mongodb_provider": "./build/providers/mongodb_provider.js",
     "./services/mongo": "./build/services/mongo.js",
@@ -34,6 +36,7 @@
     "copy:templates": "copyfiles \"stubs/**/*.stub\" build",
     "build": "npm run compile",
     "prepack": "npm run build",
+    "generate:mql": "node --import=@poppinss/ts-exec scripts/generate_mql.ts",
     "services:up": "docker compose up -d --wait",
     "services:down": "docker compose down"
   },

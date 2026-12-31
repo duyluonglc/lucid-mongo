@@ -16,6 +16,7 @@ import { ModelChangeStream, type WatchOptions } from '../change_stream/main.ts'
 import type { MongoDatabase } from '../database/main.ts'
 import type { QueryClient } from '../client/query_client.ts'
 import { TransactionClient } from '../client/transaction_client.ts'
+import { PipelineBuilder } from '../mql/pipeline_builder.ts'
 import type { RelationCallback } from './relations/relation.ts'
 import type { RelatedQuery, RelationClient } from '../types/relations.ts'
 import { ModelQueryBuilder, type QueryScope } from './model_query_builder.ts'
@@ -140,6 +141,26 @@ export class BaseModel extends ModelCore {
     }
 
     return new ModelQueryBuilder<Model>(this.$client(options), this)
+  }
+
+  /**
+   * Aggregation pipeline. The callback of "match" uses the names of the model,
+   * and the other stages use the ones of the database. It returns documents.
+   */
+  static pipeline<Row = Document>(options?: ModelOptions): PipelineBuilder<Row> {
+    this.boot()
+    const client = this.$client(options)
+
+    return new PipelineBuilder<Row>(client, this.collection, this.$resolver, {
+      modelName: this.name,
+      lookupRelation: (name, as) => {
+        const relation = this.$getRelation(name)
+        const stages = relation.lookup(as, relation.newQuery(client).$toPipeline())
+        return relation.isMany
+          ? stages
+          : [...stages, { $set: { [as]: { $arrayElemAt: [`$${as}`, 0] } } }]
+      },
+    })
   }
 
   /**

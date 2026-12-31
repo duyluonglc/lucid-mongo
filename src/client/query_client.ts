@@ -9,6 +9,7 @@ import {
 
 import * as errors from '../errors.ts'
 import type { Connection } from '../connection/index.ts'
+import { PipelineBuilder } from '../mql/pipeline_builder.ts'
 import { QueryBuilder } from '../query/query_builder.ts'
 import type { MongoQueryEvent } from '../types/query.ts'
 import type { TransactionClient } from './transaction_client.ts'
@@ -24,28 +25,57 @@ export interface OperationInfo {
   debug?: boolean
 }
 
-function rewriteLookup(stage: Document): Document {
-  if (!stage.$lookup?.pipeline) {
-    return stage
+/**
+ * Applies a function to the pipelines nested in a stage
+ */
+function mapNestedPipelines(stage: Document, callback: (pipeline: Document[]) => Document[]) {
+  const [name, value] = Object.entries(stage)[0] ?? []
+
+  if ((name === '$lookup' || name === '$unionWith') && value.pipeline) {
+    return { [name]: { ...value, pipeline: callback(value.pipeline) } }
+  }
+  if (name === '$facet') {
+    return {
+      $facet: Object.fromEntries(
+        Object.entries<Document[]>(value).map(([facet, pipeline]) => [facet, callback(pipeline)])
+      ),
+    }
   }
 
-  const { localField, foreignField, pipeline, ...lookup } = stage.$lookup
-  const stages = pipeline.map(rewriteLookup)
-  if (!localField) {
-    return { $lookup: { ...lookup, pipeline: stages } }
-  }
+  return stage
+}
 
-  const localValues = {
-    $cond: [{ $isArray: '$$localValue' }, '$$localValue', ['$$localValue']],
-  }
+function usesConciseLookup(pipeline: Document[]): boolean {
+  return pipeline.some((stage) => {
+    let isFound = !!(stage.$lookup?.localField && stage.$lookup.pipeline)
+    mapNestedPipelines(stage, (nested) => {
+      isFound ||= usesConciseLookup(nested)
+      return nested
+    })
+    return isFound
+  })
+}
 
-  return {
-    $lookup: {
-      ...lookup,
-      let: { ...lookup.let, localValue: { $ifNull: [`$${localField}`, null] } },
-      pipeline: [{ $match: { $expr: { $in: [`$${foreignField}`, localValues] } } }, ...stages],
-    },
-  }
+function rewriteLookups(pipeline: Document[]): Document[] {
+  return pipeline.map((original) => {
+    const stage: Document = mapNestedPipelines(original, rewriteLookups)
+    if (!stage.$lookup?.localField || !stage.$lookup.pipeline) {
+      return stage
+    }
+
+    const { localField, foreignField, pipeline: stages, ...lookup } = stage.$lookup
+    const localValues = {
+      $cond: [{ $isArray: '$$localValue' }, '$$localValue', ['$$localValue']],
+    }
+
+    return {
+      $lookup: {
+        ...lookup,
+        let: { ...lookup.let, localValue: { $ifNull: [`$${localField}`, null] } },
+        pipeline: [{ $match: { $expr: { $in: [`$${foreignField}`, localValues] } } }, ...stages],
+      },
+    }
+  })
 }
 
 /**
@@ -86,16 +116,24 @@ export class QueryClient {
   }
 
   /**
+   * Aggregation pipeline for a collection, or for the database when there is no
+   * collection
+   */
+  pipeline<Row = Document>(collection: string | null): PipelineBuilder<Row> {
+    return new PipelineBuilder<Row>(this, collection)
+  }
+
+  /**
    * MongoDB 4.4 does not support a "$lookup" that has both a "localField" and a
    * "pipeline". Rewrites these stages for the servers that need it.
    */
   async adaptPipeline(pipeline: Document[]): Promise<Document[]> {
-    if (!pipeline.some((stage) => stage.$lookup?.localField && stage.$lookup.pipeline)) {
+    if (!usesConciseLookup(pipeline)) {
       return pipeline
     }
 
     const [major] = await this.connection.serverVersion()
-    return major >= 5 ? pipeline : pipeline.map(rewriteLookup)
+    return major >= 5 ? pipeline : rewriteLookups(pipeline)
   }
 
   /**

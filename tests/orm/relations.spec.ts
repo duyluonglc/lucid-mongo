@@ -2,6 +2,7 @@ import { test } from '@japa/runner'
 import type { ObjectId } from 'mongodb'
 import type { TestContext } from '@japa/runner/core'
 
+import { acc } from '../../src/mql/main.ts'
 import { createTestDatabase } from '../helpers.ts'
 import type { MongoDatabase } from '../../src/database/main.ts'
 import type {
@@ -336,6 +337,38 @@ test.group('Relations | filter and count', () => {
     const [user] = await User.query().select('name').withCount('posts').orderBy('name')
     assert.equal(user.$extras.posts_count, 3)
     assert.isUndefined(user.countryId)
+  })
+})
+
+test.group('Relations | pipeline', () => {
+  test('join relationships', async ({ assert, cleanup }) => {
+    setup({ cleanup })
+    await seed()
+
+    const rows = await Post.pipeline()
+      .match((query) => query.where('likes', '>', 1))
+      .lookupRelation('user')
+      .group({ _id: '$user.name', likes: acc.sum('$likes') })
+      .sort({ likes: -1 })
+      .as<{ _id: string; likes: number }>()
+
+    assert.deepEqual(rows, [
+      { _id: 'An', likes: 14 },
+      { _id: 'Binh', likes: 2 },
+    ])
+  })
+
+  test('join within nested pipelines', async ({ assert, cleanup }) => {
+    setup({ cleanup })
+    await seed()
+
+    const row = await User.pipeline()
+      .facet({ users: (users) => users.lookupRelation('posts').sort({ name: 1 }) })
+      .first()
+    assert.deepEqual(
+      row!.users.map((user: any) => user.posts.length),
+      [3, 1, 0]
+    )
   })
 })
 

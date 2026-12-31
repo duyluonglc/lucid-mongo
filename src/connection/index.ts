@@ -87,6 +87,13 @@ export class Connection {
   }
 
   /**
+   * Aggregation pipeline for a collection
+   */
+  pipeline<Row = Document>(collection: string | null) {
+    return this.queryClient.pipeline<Row>(collection)
+  }
+
+  /**
    * Files stored with GridFS
    */
   bucket(name?: string): FileBucket {

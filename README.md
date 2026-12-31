@@ -52,10 +52,10 @@ Connections are opened by the first operation, and closed when the application t
 - [x] Query builder
 - [x] Models, hooks, serialization, pagination
 - [x] Relationships, including embedded documents
-- [ ] Aggregation pipeline builder and all the MongoDB operators
+- [x] Aggregation pipeline builder and all the MongoDB operators
 - [ ] Transactions, migrations, seeders and factories
 - [ ] Auth, VineJS rules and test helpers
-- [ ] Search, vector search and GridFS
+- [x] Search, vector search and GridFS
 - [ ] Documentation and upgrade guide from version 3
 
 ## License

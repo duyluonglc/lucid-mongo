@@ -62,6 +62,13 @@ export class MongoDatabase {
   }
 
   /**
+   * Aggregation pipeline for a collection of the default connection
+   */
+  pipeline<Row = Document>(collection: string | null) {
+    return this.connection().pipeline<Row>(collection)
+  }
+
+  /**
    * Files of the default connection
    */
   bucket(name?: string) {
