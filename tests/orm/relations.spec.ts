@@ -331,6 +331,27 @@ test.group('Relations | filter and count', () => {
     assert.equal(an.$extras.posts_count, 3)
   })
 
+  test('select a part of an array along with a count', async ({ assert, cleanup }) => {
+    setup({ cleanup })
+    const { an, posts } = await seed()
+    await an.related('favorites').attach(posts)
+
+    const query = () => User.query().where('name', 'An').withCount('posts')
+    const [user] = await query().selectSlice('favoriteIds', 1, 1)
+    assert.isTrue(user.favoriteIds[0].equals(posts[1].id))
+    assert.equal(user.name, 'An', 'other fields are kept')
+
+    const [partial] = await query().select('name').selectSlice('favoriteIds', 2)
+    assert.lengthOf(partial.favoriteIds, 2)
+    assert.isUndefined(partial.countryId)
+    assert.equal(partial.$extras.posts_count, 3)
+
+    await assert.rejects(
+      () => query().selectElemMatch('favoriteIds', (item) => item.whereRaw({ $ne: null })),
+      /"selectElemMatch" can not be used along with a relationship/
+    )
+  })
+
   test('select fields along with a count', async ({ assert, cleanup }) => {
     setup({ cleanup })
     await seed()

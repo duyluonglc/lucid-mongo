@@ -3,11 +3,22 @@
 services:
   mongo:
     image: mongo:${MONGO_VERSION:-8}
-    command: ['--replSet', 'rs0', '--bind_ip_all', '--port', '${MONGO_PORT:-27018}']
+    command:
+      [
+        '--replSet',
+        'rs0',
+        '--bind_ip_all',
+        '--port',
+        '${MONGO_PORT:-27018}',
+        '--wiredTigerCacheSizeGB',
+        '0.25',
+        '--oplogSize',
+        '64',
+      ]
     ports:
       - '127.0.0.1:${MONGO_PORT:-27018}:${MONGO_PORT:-27018}'
-    tmpfs:
-      - /data/db
+    # The limit protects the other containers of the machine
+    mem_limit: 1g
     healthcheck:
       # Server 4.4 ships the old "mongo" shell, whose rs.status() returns "ok: 0"
       # instead of throwing when the replica set is not initiated
@@ -24,5 +35,6 @@ services:
   search:
     image: mongodb/mongodb-atlas-local:8.0
     profiles: ['search']
+    mem_limit: 2g
     ports:
       - '127.0.0.1:${MONGO_SEARCH_PORT:-27020}:27017'

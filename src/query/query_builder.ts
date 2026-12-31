@@ -14,7 +14,7 @@ import * as errors from '../errors.ts'
 import { UpdateBuilder } from './update_builder.ts'
 import { SimplePaginator } from './simple_paginator.ts'
 import type { QueryClient } from '../client/query_client.ts'
-import { FilterBuilder, mergeFilters, rawResolver } from './filter_builder.ts'
+import { FilterBuilder, isPlainObject, mergeFilters, rawResolver } from './filter_builder.ts'
 import type {
   CompiledQuery,
   CursorPage,
@@ -442,6 +442,47 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   }
 
   /**
+   * True when the conditions are joined with "or"
+   */
+  protected get hasAlternatives() {
+    return this.clauses.some((clause, index) => index > 0 && clause.boolean === 'or')
+  }
+
+  /**
+   * Condition on the distance. MongoDB rejects it within an aggregation, which
+   * has a stage for it.
+   */
+  protected get nearClause() {
+    if (this.hasAlternatives) {
+      return undefined
+    }
+
+    return this.clauses.find(({ filter }) => {
+      const [condition] = Object.values(filter)
+      return isPlainObject(condition) && ('$near' in condition || '$nearSphere' in condition)
+    })
+  }
+
+  #geoNearStages(filter: Document): Document[] {
+    const [[field, condition]] = Object.entries(filter)
+    const { $geometry, $minDistance, $maxDistance } = condition.$near ?? condition.$nearSphere
+
+    return [
+      {
+        $geoNear: {
+          near: $geometry,
+          key: field,
+          distanceField: '__distance',
+          spherical: true,
+          ...($minDistance !== undefined && { minDistance: $minDistance }),
+          ...($maxDistance !== undefined && { maxDistance: $maxDistance }),
+        },
+      },
+      { $unset: '__distance' },
+    ]
+  }
+
+  /**
    * Must be called before compiling a query that is going to be executed
    */
   protected async resolveDeferred(): Promise<void> {
@@ -458,17 +499,22 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
    * relationship are evaluated first when possible, so they can use an index.
    */
   protected matchStages(): Document[] {
-    const stages: Document[] = [...this.sourceStages]
     const { stages: lookups, fields } = this.lookups
+    const near = this.nearClause
+    const clauses = near ? this.clauses.filter((clause) => clause !== near) : this.clauses
+    const stages: Document[] = [
+      ...this.sourceStages,
+      ...(near ? this.#geoNearStages(near.filter) : []),
+    ]
 
     if (!lookups.length) {
-      const filter = this.toFilter()
+      const filter = mergeFilters([FilterBuilder.compile(clauses), ...this.constraints])
       return Object.keys(filter).length ? [...stages, { $match: filter }] : stages
     }
 
-    const canSplit = this.clauses.every((clause, index) => index === 0 || clause.boolean === 'and')
-    const early = canSplit ? this.clauses.filter((clause) => !clause.usesLookup) : []
-    const late = canSplit ? this.clauses.filter((clause) => clause.usesLookup) : this.clauses
+    const canSplit = !this.hasAlternatives
+    const early = canSplit ? clauses.filter((clause) => !clause.usesLookup) : []
+    const late = canSplit ? clauses.filter((clause) => clause.usesLookup) : clauses
 
     const earlyFilter = mergeFilters([...this.constraints, ...early.map(({ filter }) => filter)])
     if (Object.keys(earlyFilter).length) {
@@ -481,6 +527,50 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     }
     stages.push({ $unset: fields })
     return stages
+  }
+
+  /**
+   * True when only the selected fields are fetched
+   */
+  protected get isInclusive() {
+    return Object.entries(this.projection).some(
+      ([field, value]) => field !== '_id' && (value === 1 || value?.$elemMatch !== undefined)
+    )
+  }
+
+  /**
+   * Some operators have another meaning in a pipeline, where they are expressions
+   */
+  #projectionStages(): Document[] {
+    const slices: Document = {}
+    const projection: Document = {}
+
+    for (const [field, value] of Object.entries(this.projection)) {
+      if (value?.$elemMatch !== undefined) {
+        throw new errors.E_INVALID_MONGO_QUERY([
+          '"selectElemMatch" can not be used along with a relationship or a search',
+        ])
+      }
+
+      if (value?.$slice === undefined) {
+        projection[field] = value
+        continue
+      }
+
+      slices[field] = { $slice: [`$${field}`, ...[value.$slice].flat()] }
+      if (this.isInclusive) {
+        projection[field] = 1
+      }
+    }
+
+    if (this.isInclusive) {
+      this.computedFields.forEach((field) => (projection[field] = 1))
+    }
+
+    return [
+      ...(Object.keys(slices).length ? [{ $set: slices }] : []),
+      ...(Object.keys(projection).length ? [{ $project: projection }] : []),
+    ]
   }
 
   protected toPipeline(): Document[] {
@@ -503,14 +593,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
       stages.push(...this.computedStages)
     }
 
-    if (Object.keys(this.projection).length) {
-      const isInclusive = Object.entries(this.projection).some(
-        ([field, value]) => field !== '_id' && value === 1
-      )
-      const computed = isInclusive ? this.computedFields.map((field) => [field, 1]) : []
-      stages.push({ $project: { ...this.projection, ...Object.fromEntries(computed) } })
-    }
-
+    stages.push(...this.#projectionStages())
     return stages
   }
 
@@ -657,7 +740,16 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     const query = this.toMQL()
     query.options.batchSize ??= chunkSize
 
-    const cursor = await this.openCursor(query)
+    /**
+     * The first batch is fetched here, so that the query is reported and its
+     * errors are normalized
+     */
+    const { collection, operation, ...command } = query
+    const cursor = await this.execute(operation, command, async () => {
+      const opened = await this.openCursor(query)
+      await opened.hasNext()
+      return opened
+    })
     let documents: Document[] = []
 
     try {
@@ -683,7 +775,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
   async count(): Promise<number> {
     await this.resolveDeferred()
 
-    if (this.filterRequiresPipeline) {
+    if (this.filterRequiresPipeline || this.nearClause) {
       const [result] = await this.aggregateMatches([{ $count: 'total' }], true)
       return result?.total ?? 0
     }
@@ -740,11 +832,14 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     return result?.value ?? null
   }
 
-  async sum(field: string): Promise<number> {
+  /**
+   * The type of the result is the one of the database, like Decimal128
+   */
+  async sum<Value = number>(field: string): Promise<Value> {
     return (await this.#accumulate('$sum', field)) ?? 0
   }
 
-  avg(field: string): Promise<number | null> {
+  avg<Value = number>(field: string): Promise<Value | null> {
     return this.#accumulate('$avg', field)
   }
 
@@ -763,7 +858,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     const path = this.resolveField(field)
     await this.resolveDeferred()
 
-    if (this.filterRequiresPipeline) {
+    if (this.filterRequiresPipeline || this.nearClause) {
       const rows = await this.aggregateMatches([
         { $unwind: `$${path}` },
         { $group: { _id: `$${path}` } },
@@ -825,9 +920,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     /**
      * The fields used for sorting are needed to create the next cursor
      */
-    const isInclusive = Object.entries(query.projection).some(
-      ([field, value]) => field !== '_id' && value === 1
-    )
+    const { isInclusive } = query
     for (const [field] of query.sorts) {
       if (isInclusive) {
         query.projection[field] = 1

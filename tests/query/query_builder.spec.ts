@@ -184,6 +184,26 @@ test.group('QueryBuilder | read', () => {
     )
   })
 
+  test('count and paginate by distance', async ({ assert, cleanup }) => {
+    const { mongo } = createTestDatabase({ cleanup })
+    await mongo.collection('places').createIndex({ location: '2dsphere' })
+    await mongo.from('places').insertMany([
+      { name: 'far', open: true, location: { type: 'Point', coordinates: [106.7, 10.8] } },
+      { name: 'near', open: true, location: { type: 'Point', coordinates: [105.85, 21.03] } },
+      { name: 'closed', open: false, location: { type: 'Point', coordinates: [105.85, 21.03] } },
+    ])
+
+    const places = (max?: number) =>
+      mongo.from('places').where('open', true).whereNear('location', [105.8, 21], { max })
+    assert.equal(await places().count(), 2)
+    assert.equal(await places(10_000).count(), 1)
+    assert.deepEqual(await places().distinct('open'), [true])
+
+    const page = await places().paginate(1, 1)
+    assert.equal(page.total, 2)
+    assert.equal(page[0].name, 'near')
+  })
+
   test('search text', async ({ assert, cleanup }) => {
     const { mongo } = createTestDatabase({ cleanup })
     await mongo.collection('posts').createIndex({ title: 'text' })
@@ -306,6 +326,14 @@ test.group('QueryBuilder | write', () => {
 })
 
 test.group('QueryBuilder | events', () => {
+  test('report cursors', async ({ assert, cleanup }) => {
+    const { mongo, queries } = createTestDatabase({ cleanup })
+    for await (const row of mongo.from('users').cursor()) {
+      assert.exists(row)
+    }
+    assert.lengthOf(queries, 1)
+  })
+
   test('report queries and failures', async ({ assert, cleanup }) => {
     const { mongo, queries } = createTestDatabase({ cleanup })
     await mongo.from('users').where('a', 1)

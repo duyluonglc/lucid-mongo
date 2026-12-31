@@ -466,13 +466,9 @@ export class ModelQueryBuilder<
    * Makes sure that a field is fetched, even when it has not been selected
    */
   $ensureSelected(columnName: string): this {
-    const isInclusive = Object.entries(this.projection).some(
-      ([field, value]) => field !== '_id' && value === 1
-    )
-
     if (this.projection[columnName] === 0) {
       delete this.projection[columnName]
-    } else if (isInclusive && columnName !== '_id') {
+    } else if (this.isInclusive && columnName !== '_id') {
       this.projection[columnName] = 1
     }
     return this

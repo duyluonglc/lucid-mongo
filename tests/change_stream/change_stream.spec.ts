@@ -73,6 +73,7 @@ test.group('Change stream', () => {
   test('end the loop when the stream is closed', async ({ assert, cleanup }) => {
     const User = createModel({ cleanup })
     const stream = await User.watch().start()
+    const start = performance.now()
     setTimeout(() => stream.close(), 100)
 
     const changes: unknown[] = []
@@ -80,5 +81,6 @@ test.group('Change stream', () => {
       changes.push(change)
     }
     assert.isEmpty(changes)
+    assert.isBelow(performance.now() - start, 800)
   })
 })

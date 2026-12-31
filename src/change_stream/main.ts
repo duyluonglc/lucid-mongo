@@ -89,6 +89,7 @@ export class ModelChangeStream<Model extends ModelClass> implements AsyncIterabl
 > {
   #stream: ChangeStream
   #received: Document[] = []
+  #closed = Promise.withResolvers<undefined>()
   #options: ModelOptions
 
   constructor(
@@ -164,20 +165,22 @@ export class ModelChangeStream<Model extends ModelClass> implements AsyncIterabl
   }
 
   /**
-   * Returns nothing once the stream is closed
+   * Returns nothing once the stream is closed. Servers before MongoDB 7 may take
+   * one second to interrupt the pending request, so we do not wait for it.
    */
   async #next(): Promise<Document | undefined> {
-    try {
-      return await this.#stream.next()
-    } catch (error) {
+    const next = this.#stream.next().catch((error) => {
       if (this.#stream.closed) {
         return undefined
       }
       throw error
-    }
+    })
+
+    return Promise.race([next, this.#closed.promise])
   }
 
   async close(): Promise<void> {
+    this.#closed.resolve(undefined)
     await this.#stream.close()
   }
 

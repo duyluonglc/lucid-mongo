@@ -50,7 +50,7 @@
     "prepack": "npm run build",
     "generate:mql": "node --import=@poppinss/ts-exec scripts/generate_mql.ts",
     "services:up": "docker compose up -d --wait",
-    "services:down": "docker compose down"
+    "services:down": "docker compose down --volumes"
   },
   "dependencies": {
     "@poppinss/hooks": "^7.3.1",
