@@ -1,3 +1,13 @@
+## 4.0.0-beta.2 (2027-01-01)
+
+### Features
+
+* `@column.encrypted`, with client-side field level encryption or Queryable Encryption
+* `encrypted` fields for migrations, and the `mongo:generate-encryption-key` command
+* Stores for `@adonisjs/session`, `@adonisjs/cache`, `@adonisjs/lock` and `@adonisjs/limiter`
+
+
+
 ## 4.0.0-beta.1 (2027-01-01)
 
 ### Features

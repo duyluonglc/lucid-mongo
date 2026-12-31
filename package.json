@@ -1,7 +1,7 @@
 {
   "name": "lucid-mongo",
   "description": "MongoDB ODM for AdonisJS with a Lucid-style API",
-  "version": "4.0.0-beta.1",
+  "version": "4.0.0-beta.2",
   "type": "module",
   "main": "./build/index.js",
   "engines": {
@@ -33,7 +33,11 @@
     "./orm": "./build/src/orm/main.js",
     "./mongodb_provider": "./build/providers/mongodb_provider.js",
     "./services/mongo": "./build/services/mongo.js",
-    "./types/*": "./build/src/types/*.js"
+    "./types/*": "./build/src/types/*.js",
+    "./stores/session": "./build/src/stores/session.js",
+    "./stores/cache": "./build/src/stores/cache.js",
+    "./stores/lock": "./build/src/stores/lock.js",
+    "./stores/limiter": "./build/src/stores/limiter.js"
   },
   "scripts": {
     "clean": "del-cli build",
@@ -61,16 +65,33 @@
   },
   "peerDependencies": {
     "@adonisjs/auth": "^10.0.0",
+    "@adonisjs/cache": "^2.1.0",
     "@adonisjs/core": "^7.0.0",
+    "@adonisjs/limiter": "^3.1.0",
+    "@adonisjs/lock": "^2.1.1",
+    "@adonisjs/session": "^8.4.0",
     "@faker-js/faker": "^10.0.0",
     "@japa/runner": "^5.0.0",
     "@vinejs/vine": "^4.0.0",
     "luxon": "^3.4.4",
     "mongodb": "^7.10.0 || ^8.0.0",
-    "mongodb-client-encryption": "^7.0.0 || ^8.0.0"
+    "mongodb-client-encryption": "^7.0.0 || ^8.0.0",
+    "rate-limiter-flexible": "^9.1.1"
   },
   "peerDependenciesMeta": {
     "@adonisjs/auth": {
+      "optional": true
+    },
+    "@adonisjs/cache": {
+      "optional": true
+    },
+    "@adonisjs/limiter": {
+      "optional": true
+    },
+    "@adonisjs/lock": {
+      "optional": true
+    },
+    "@adonisjs/session": {
       "optional": true
     },
     "@faker-js/faker": {
@@ -83,6 +104,9 @@
       "optional": true
     },
     "mongodb-client-encryption": {
+      "optional": true
+    },
+    "rate-limiter-flexible": {
       "optional": true
     }
   },
@@ -108,7 +132,9 @@
     "@types/better-sqlite3": "^9.6.0",
     "@types/luxon": "^3.7.6",
     "@types/node": "^24.0.0",
+    "@verrou/core": "^0.5.2",
     "@vinejs/vine": "^4.4.0",
+    "bentocache": "^1.6.1",
     "better-sqlite3": "^13.2.0",
     "c8": "^12.0.0",
     "copyfiles": "^2.4.1",
@@ -118,6 +144,7 @@
     "mongodb": "^8.0.0",
     "mongodb-client-encryption": "^8.0.0",
     "prettier": "^3.10.1",
+    "rate-limiter-flexible": "^9.1.1",
     "typescript": "^6.0.3",
     "yaml": "^2.9.1"
   },

@@ -12,7 +12,9 @@ MongoDB ODM for AdonisJS 7, with an API close to Lucid.
 - [Aggregation pipelines](aggregation.md)
 - [Transactions](transactions.md)
 - [Search, change streams and GridFS](search-and-streams.md)
+- [Encryption](encryption.md)
 - [Auth](auth.md)
+- [Sessions, cache, locks and rate limits](stores.md)
 - [Validation](validation.md)
 - [Testing](testing.md)
 
