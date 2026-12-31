@@ -69,11 +69,23 @@ function rewriteLookups(pipeline: Document[]): Document[] {
       $cond: [{ $isArray: '$$localValue' }, '$$localValue', ['$$localValue']],
     }
 
+    /**
+     * As with a "localField", both sides can be a list
+     */
+    const foreignValue = `$${foreignField}`
+    const isRelated = {
+      $cond: [
+        { $isArray: foreignValue },
+        { $gt: [{ $size: { $setIntersection: [foreignValue, localValues] } }, 0] },
+        { $in: [foreignValue, localValues] },
+      ],
+    }
+
     return {
       $lookup: {
         ...lookup,
         let: { ...lookup.let, localValue: { $ifNull: [`$${localField}`, null] } },
-        pipeline: [{ $match: { $expr: { $in: [`$${foreignField}`, localValues] } } }, ...stages],
+        pipeline: [{ $match: { $expr: isRelated } }, ...stages],
       },
     }
   })
