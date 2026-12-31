@@ -8,6 +8,7 @@ import { defineStaticProperty } from '@poppinss/utils'
 
 import * as errors from '../errors.ts'
 import { cloneValue, isEqual } from './values.ts'
+import { EncryptedValue } from '../encryption/encrypted_value.ts'
 import type { FieldResolver } from '../types/query.ts'
 import { createNamingStrategy } from './naming_strategy.ts'
 import type { Relation } from './relations/relation.ts'
@@ -321,6 +322,13 @@ export abstract class ModelCore {
     const Model = this.constructor as typeof ModelCore
 
     for (const key of Object.keys(document)) {
+      /**
+       * Internal field of Queryable Encryption
+       */
+      if (key === '__safeContent__') {
+        continue
+      }
+
       const name = Model.$attributeFor(key)
       if (!name) {
         this.$extras[key] = document[key]
@@ -341,11 +349,12 @@ export abstract class ModelCore {
     if (value === undefined || (value === null && !column.prepare)) {
       return value
     }
-    if (column.prepare) {
-      return toBsonValue(column.prepare(value, name, this))
-    }
-
-    return toBsonValue(column.store ? column.store(value, name, this) : value)
+    const prepared = column.prepare
+      ? column.prepare(value, name, this)
+      : column.store
+        ? column.store(value, name, this)
+        : value
+    return encryptValue(this.constructor as typeof ModelCore, column, toBsonValue(prepared))
   }
 
   /**
@@ -501,6 +510,22 @@ function resolvePath(Model: typeof ModelCore, path: string) {
   return { first, column, positions, rest: rest.join('.') }
 }
 
+/**
+ * Marks the value of an encrypted column. It is encrypted when the operation is
+ * executed.
+ */
+function encryptValue(Model: typeof ModelCore, column: ColumnDefinition, value: unknown): unknown {
+  if (!column.encryption || value === null || value === undefined) {
+    return value
+  }
+
+  const owner = (Model as { collection?: string }).collection ?? Model.name
+  return new EncryptedValue(value, {
+    ...column.encryption,
+    keyName: column.encryption.keyName ?? `${owner}.${column.columnName}`,
+  })
+}
+
 function createResolver(Model: typeof ModelCore): FieldResolver {
   return {
     field(path) {
@@ -526,7 +551,11 @@ function createResolver(Model: typeof ModelCore): FieldResolver {
        * A single item may be given for the columns that store a list
        */
       const cast = column.cast ? column.cast(value) : value
-      return toBsonValue(column.store ? column.store(cast, path) : cast)
+      return encryptValue(
+        Model,
+        column,
+        toBsonValue(column.store ? column.store(cast, path) : cast)
+      )
     },
 
     nested(path) {

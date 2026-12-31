@@ -135,6 +135,17 @@ this.schema.shardCollection('orders', { tenant_id: 'hashed' })
 - `shardCollection` does nothing when the server is not a sharded cluster, so the same migration can
   run in development. Declare the [shard key](models.md#shard-key) on the model too.
 
+## Encrypted fields
+
+`encrypted` defines a field of [Queryable Encryption](encryption.md#queryable-encryption), when the
+collection is created. It needs MongoDB 7.
+
+```ts
+this.schema.createCollection('cards', (collection) => {
+  collection.encrypted('number', { bsonType: 'string', equality: true })
+})
+```
+
 ## Alter a collection
 
 ```ts

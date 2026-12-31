@@ -65,6 +65,32 @@ export interface ColumnOptions {
   meta?: Record<string, any>
 }
 
+export interface EncryptedColumnOptions extends ColumnOptions {
+  /**
+   * Allows the column to be used in the conditions that check for equality.
+   *
+   * With field level encryption, equal values have the same encrypted value,
+   * which may be a problem for a column with few distinct values
+   */
+  equality?: boolean
+
+  /**
+   * Use Queryable Encryption. Needs MongoDB 7, and a collection created with
+   * encrypted fields
+   */
+  queryable?: boolean
+
+  /**
+   * Contention factor of the field. It must be the one of the collection
+   */
+  contention?: number
+
+  /**
+   * Name of the data key. Defaults to the names of the collection and the field
+   */
+  keyName?: string
+}
+
 export interface DateColumnOptions extends ColumnOptions {
   autoCreate?: boolean
   autoUpdate?: boolean
@@ -91,6 +117,11 @@ export interface ColumnDefinition extends ColumnOptions {
   autoCreate?: (now: Date) => unknown
   autoUpdate?: (now: Date) => unknown
   isVersion?: boolean
+
+  /**
+   * Set when the values are encrypted
+   */
+  encryption?: { keyName?: string; equality: boolean; queryable: boolean; contention: number }
 
   /**
    * Set when the column stores embedded documents

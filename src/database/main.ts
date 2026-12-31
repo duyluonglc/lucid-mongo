@@ -8,6 +8,7 @@ import { ConnectionManager } from '../connection/manager.ts'
 
 export { Connection } from '../connection/index.ts'
 export { ConnectionManager } from '../connection/manager.ts'
+export { FieldEncryption } from '../encryption/field_encryption.ts'
 export { QueryClient } from '../client/query_client.ts'
 export { TransactionClient } from '../client/transaction_client.ts'
 export { FilterBuilder } from '../query/filter_builder.ts'

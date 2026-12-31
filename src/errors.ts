@@ -98,3 +98,9 @@ export const E_INVALID_RELATION = createError<[relation: string, reason: string]
   'E_INVALID_RELATION',
   500
 )
+
+export const E_ENCRYPTION_REQUIRED = createError<[key: string]>(
+  'The value of "%s" must be encrypted. Define "encryption" for the connection in the "config/mongodb.ts" file',
+  'E_ENCRYPTION_REQUIRED',
+  500
+)

@@ -660,7 +660,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     const options = { ...query.options, ...this.session }
 
     return query.operation === 'find'
-      ? collection.find(query.filter, options)
+      ? collection.find(await this.client.seal(query.filter, true), options)
       : collection.aggregate(await this.client.adaptPipeline(query.pipeline), options)
   }
 
@@ -812,7 +812,7 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     const options = { ...this.toMQL().options, tailable: true, awaitData: true }
     const cursor = this.client
       .collection(this.collectionName)
-      .find(filter, { ...options, ...this.session })
+      .find(await this.client.seal(filter, true), { ...options, ...this.session })
     await this.execute('find', { filter, options }, async () => {})
 
     /**
@@ -865,10 +865,10 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
       ...(this.limitValue && { limit: this.limitValue }),
     }
 
-    return this.execute('countDocuments', { filter, options }, () =>
+    return this.execute('countDocuments', { filter, options }, async () =>
       this.client
         .collection(this.collectionName)
-        .countDocuments(filter, { ...options, ...this.session })
+        .countDocuments(await this.client.seal(filter, true), { ...options, ...this.session })
     )
   }
 
@@ -953,10 +953,10 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
       'readConcern',
     ])
 
-    return this.execute('distinct', { field: path, filter, options }, () =>
+    return this.execute('distinct', { field: path, filter, options }, async () =>
       this.client
         .collection(this.collectionName)
-        .distinct(path, filter, { ...options, ...this.session })
+        .distinct(path, await this.client.seal(filter, true), { ...options, ...this.session })
     )
   }
 
@@ -1081,10 +1081,10 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
 
   insert(document: Document): Promise<InsertOneResult> {
     const options = pickOptions(this.queryOptions, ['comment', 'writeConcern'])
-    return this.execute('insertOne', { document, options }, () =>
+    return this.execute('insertOne', { document, options }, async () =>
       this.client
         .collection(this.collectionName)
-        .insertOne(document, { ...options, ...this.session })
+        .insertOne(await this.client.seal(document), { ...options, ...this.session })
     )
   }
 
@@ -1096,10 +1096,10 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     { ordered = true }: { ordered?: boolean } = {}
   ): Promise<InsertManyResult> {
     const options = { ...pickOptions(this.queryOptions, ['comment', 'writeConcern']), ordered }
-    return this.execute('insertMany', { documents, options }, () =>
+    return this.execute('insertMany', { documents, options }, async () =>
       this.client
         .collection(this.collectionName)
-        .insertMany(documents, { ...options, ...this.session })
+        .insertMany(await this.client.seal(documents), { ...options, ...this.session })
     )
   }
 
@@ -1110,10 +1110,10 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     operations: AnyBulkWriteOperation[],
     options: BulkWriteOptions = {}
   ): Promise<BulkWriteResult> {
-    return this.execute('bulkWrite', { operations, options }, () =>
+    return this.execute('bulkWrite', { operations, options }, async () =>
       this.client
         .collection(this.collectionName)
-        .bulkWrite(operations, { ...options, ...this.session })
+        .bulkWrite(await this.client.sealOperations(operations), { ...options, ...this.session })
     )
   }
 
@@ -1178,10 +1178,13 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
       ...extraOptions,
     }
 
-    return this.execute(operation, { filter, update, options }, () =>
+    return this.execute(operation, { filter, update, options }, async () =>
       this.client
         .collection(this.collectionName)
-        [operation](filter, update, { ...options, ...this.session })
+        [operation](await this.client.seal(filter, true), await this.client.seal(update), {
+          ...options,
+          ...this.session,
+        })
     )
   }
 
@@ -1232,10 +1235,10 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     const filter = await this.writeFilter()
     const options = this.writeOptions()
 
-    return this.execute('deleteMany', { filter, options }, () =>
+    return this.execute('deleteMany', { filter, options }, async () =>
       this.client
         .collection(this.collectionName)
-        .deleteMany(filter, { ...options, ...this.session })
+        .deleteMany(await this.client.seal(filter, true), { ...options, ...this.session })
     )
   }
 
@@ -1257,17 +1260,19 @@ export class QueryBuilder<Row = Document> extends FilterBuilder implements Promi
     }
 
     const command = { filter, ...(payload && { payload }), options }
-    const document = await this.execute<Document | null>(operation, command, () => {
+    const document = await this.execute<Document | null>(operation, command, async () => {
+      const sealed = await this.client.seal(filter, true)
+      const sealedPayload = await this.client.seal(payload!)
       const collection = this.client.collection(this.collectionName)
       const driverOptions = { ...options, ...this.session, includeResultMetadata: false as const }
 
       switch (operation) {
         case 'findOneAndUpdate':
-          return collection.findOneAndUpdate(filter, payload!, driverOptions)
+          return collection.findOneAndUpdate(sealed, sealedPayload, driverOptions)
         case 'findOneAndReplace':
-          return collection.findOneAndReplace(filter, payload!, driverOptions)
+          return collection.findOneAndReplace(sealed, sealedPayload, driverOptions)
         case 'findOneAndDelete':
-          return collection.findOneAndDelete(filter, driverOptions)
+          return collection.findOneAndDelete(sealed, driverOptions)
       }
     })
 

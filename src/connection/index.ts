@@ -5,11 +5,13 @@ import {
   type Collection,
   type Db,
   type Document,
+  type MongoClientOptions,
 } from 'mongodb'
 
 import * as errors from '../errors.ts'
 import { FileBucket } from '../gridfs/file_bucket.ts'
 import { QueryClient } from '../client/query_client.ts'
+import { FieldEncryption, resolveEncryption } from '../encryption/field_encryption.ts'
 import type { MongoEmitter } from '../types/events.ts'
 import type { ConnectionConfig } from '../types/database.ts'
 
@@ -29,6 +31,11 @@ export class Connection {
   #client?: MongoClient
   #serverVersion?: Promise<number[]>
   readonly emitter: MongoEmitter
+
+  /**
+   * Encrypts the fields of the models, when the connection has "encryption"
+   */
+  readonly encryption?: FieldEncryption
 
   /**
    * Executes queries outside of a transaction
@@ -57,6 +64,21 @@ export class Connection {
     this.databaseName = databaseName
     this.emitter = emitter
     this.queryClient = new QueryClient(this)
+
+    if (config.encryption) {
+      const settings = resolveEncryption(name, databaseName, config.encryption)
+      this.encryption = new FieldEncryption(this, settings)
+    }
+  }
+
+  get #clientOptions(): MongoClientOptions | undefined {
+    const { options } = this.config
+    return this.encryption
+      ? {
+          ...options,
+          autoEncryption: { ...this.encryption.driverOptions, ...options?.autoEncryption },
+        }
+      : options
   }
 
   /**
@@ -65,7 +87,7 @@ export class Connection {
    */
   get client(): MongoClient {
     if (!this.#client) {
-      this.#client = new MongoClient(this.config.url, this.config.options)
+      this.#client = new MongoClient(this.config.url, this.#clientOptions)
       this.#client.on('open', () => void this.emitter.emit('mongo:connection:connect', this))
     }
 
@@ -169,6 +191,7 @@ export class Connection {
 
     this.#client = undefined
     this.#serverVersion = undefined
+    this.encryption?.reset()
     await client.close()
     await this.emitter.emit('mongo:connection:disconnect', this)
   }

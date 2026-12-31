@@ -16,6 +16,7 @@ import type {
   ComputedOptions,
   DateColumnOptions,
   EmbeddedModelClass,
+  EncryptedColumnOptions,
   ModelEvent,
 } from '../types/model.ts'
 import type {
@@ -210,6 +211,28 @@ export const column = Object.assign(columnDecorator, {
         : value,
     meta: { type: 'geoPoint' },
   }),
+
+  /**
+   * Value encrypted before it is sent to the database. The connection needs the
+   * "encryption" option.
+   *
+   * It can not be sorted, and it can only be used in conditions with the
+   * "equality" option.
+   */
+  encrypted:
+    ({
+      equality = false,
+      queryable = false,
+      contention = 8,
+      keyName,
+      ...options
+    }: EncryptedColumnOptions = {}) =>
+    (target: any, name: string) =>
+      defineColumn(target, name, {
+        ...options,
+        encryption: { equality, queryable, contention, keyName },
+        meta: { type: 'encrypted', ...options.meta },
+      }),
 
   /**
    * Counter incremented by every update. Saving a model that has been changed by

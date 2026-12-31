@@ -66,7 +66,8 @@
     "@japa/runner": "^5.0.0",
     "@vinejs/vine": "^4.0.0",
     "luxon": "^3.4.4",
-    "mongodb": "^7.10.0 || ^8.0.0"
+    "mongodb": "^7.10.0 || ^8.0.0",
+    "mongodb-client-encryption": "^7.0.0 || ^8.0.0"
   },
   "peerDependenciesMeta": {
     "@adonisjs/auth": {
@@ -80,13 +81,19 @@
     },
     "@vinejs/vine": {
       "optional": true
+    },
+    "mongodb-client-encryption": {
+      "optional": true
     }
   },
   "devDependencies": {
     "@adonisjs/assembler": "^8.6.0",
     "@adonisjs/auth": "^10.1.1",
+    "@adonisjs/cache": "^2.1.0",
     "@adonisjs/core": "^7.7.0",
     "@adonisjs/eslint-config": "^3.1.0",
+    "@adonisjs/limiter": "^3.1.0",
+    "@adonisjs/lock": "^2.1.1",
     "@adonisjs/lucid": "^22.7.0",
     "@adonisjs/prettier-config": "^1.5.0",
     "@adonisjs/session": "^8.4.0",
@@ -109,6 +116,7 @@
     "eslint": "^10.15.0",
     "luxon": "^3.7.2",
     "mongodb": "^8.0.0",
+    "mongodb-client-encryption": "^8.0.0",
     "prettier": "^3.10.1",
     "typescript": "^6.0.3",
     "yaml": "^2.9.1"
@@ -132,7 +140,8 @@
   },
   "allowScripts": {
     "@swc/core": true,
-    "better-sqlite3": true
+    "better-sqlite3": true,
+    "mongodb-client-encryption": true
   },
   "prettier": "@adonisjs/prettier-config",
   "publishConfig": {

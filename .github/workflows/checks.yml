@@ -37,7 +37,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm install --no-save mongodb@${{ matrix.driver }}
+      - run: npm install --no-save mongodb@${{ matrix.driver }} mongodb-client-encryption@${{ matrix.driver }}
       - run: npm run typecheck
       - run: npm run services:up
       - run: npm run quick:test

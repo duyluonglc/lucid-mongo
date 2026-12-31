@@ -1,4 +1,5 @@
 import {
+  type AnyBulkWriteOperation,
   type ClientSession,
   type ClientSessionOptions,
   type Collection,
@@ -124,10 +125,40 @@ export class QueryClient {
   }
 
   /**
+   * Encrypts the values of the encrypted columns. They can not be serialized, so
+   * they fail when the connection has no encryption.
+   */
+  async seal<Value>(value: Value, forQuery: boolean = false): Promise<Value> {
+    const { encryption } = this.connection
+    return encryption ? encryption.seal(value, forQuery) : value
+  }
+
+  async sealOperations(operations: AnyBulkWriteOperation[]): Promise<AnyBulkWriteOperation[]> {
+    if (!this.connection.encryption) {
+      return operations
+    }
+
+    return Promise.all(
+      operations.map(async (operation) => {
+        const [[name, options]] = Object.entries<any>(operation)
+        const { filter, ...writes } = options
+        return {
+          [name]: {
+            ...(filter && { filter: await this.seal(filter, true) }),
+            ...(await this.seal(writes)),
+          },
+        } as unknown as AnyBulkWriteOperation
+      })
+    )
+  }
+
+  /**
    * MongoDB 4.4 does not support a "$lookup" that has both a "localField" and a
    * "pipeline". Rewrites these stages for the servers that need it.
    */
-  async adaptPipeline(pipeline: Document[]): Promise<Document[]> {
+  async adaptPipeline(original: Document[]): Promise<Document[]> {
+    const pipeline = await this.seal(original, true)
+
     if (!usesConciseLookup(pipeline)) {
       return pipeline
     }

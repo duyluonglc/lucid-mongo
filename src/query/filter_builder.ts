@@ -2,6 +2,7 @@ import type { Document } from 'mongodb'
 import Macroable from '@poppinss/macroable'
 
 import * as errors from '../errors.ts'
+import { EncryptedValue } from '../encryption/encrypted_value.ts'
 import type {
   ColumnOperator,
   FieldResolver,
@@ -225,6 +226,12 @@ export class FilterBuilder extends Macroable {
       case 'not ilike': {
         if (typeof value !== 'string') {
           throw new errors.E_INVALID_MONGO_QUERY([`Expected a string pattern for "${field}"`])
+        }
+
+        if (this.resolver.value(field, value) instanceof EncryptedValue) {
+          throw new errors.E_INVALID_MONGO_QUERY([
+            `The encrypted field "${field}" only supports equality, not "${name}"`,
+          ])
         }
 
         const regex = likeToRegex(value, name.endsWith('ilike'))

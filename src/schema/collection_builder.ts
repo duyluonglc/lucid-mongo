@@ -11,6 +11,22 @@ import type {
   VectorSearchIndexOptions,
 } from '../types/migration.ts'
 
+export interface EncryptedField {
+  path: string
+  bsonType: string
+
+  /**
+   * Allows conditions that check for equality
+   */
+  equality?: boolean
+  contention?: number
+
+  /**
+   * Defaults to the names of the collection and the field
+   */
+  keyName?: string
+}
+
 export interface DataChange {
   filter: Document
   update: Document
@@ -36,6 +52,7 @@ export class CollectionBuilder extends FieldsBuilder {
   readonly hiddenIndexes: { name: string; hidden: boolean }[] = []
   readonly dataChanges: DataChange[] = []
   readonly droppedFields: string[] = []
+  readonly encryptedFields: EncryptedField[] = []
 
   /**
    * Options of "createCollection", or of "collMod" when the collection is altered
@@ -63,6 +80,16 @@ export class CollectionBuilder extends FieldsBuilder {
       this.additional !== undefined ||
       this.rawSchema !== undefined
     )
+  }
+
+  /**
+   * Field stored with Queryable Encryption, for the columns that have the
+   * "queryable" option. Requires MongoDB 7, and it can not be changed later.
+   */
+  encrypted(name: string, options: Omit<EncryptedField, 'path'>): this {
+    this.#onlyOnCreate('encrypted')
+    this.encryptedFields.push({ path: name, ...options })
+    return this
   }
 
   /**

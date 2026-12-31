@@ -20,7 +20,17 @@ async function userCollections(client: QueryClient): Promise<Document[]> {
   }
 
   const collections = await new SchemaCommands(client).listCollections()
-  return collections.filter(({ name }) => !name.startsWith('system.'))
+  const [vaultDatabase, ...vault] = client.connection.encryption?.keyVaultNamespace.split('.') ?? []
+  const keyVault = vaultDatabase === client.connection.databaseName ? vault.join('.') : undefined
+
+  /**
+   * The data keys are kept, since the encrypted values of a backup are lost
+   * without them. The "enxcol_." collections belong to Queryable Encryption, and
+   * they are dropped along with their owner.
+   */
+  return collections.filter(
+    ({ name }) => !name.startsWith('system.') && !name.startsWith('enxcol_.') && name !== keyVault
+  )
 }
 
 /**

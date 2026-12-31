@@ -3,6 +3,7 @@ import type { Document } from 'mongodb'
 import type { TestContext } from '@japa/runner/core'
 
 import { MongoDatabase } from '../src/database/main.ts'
+import type { ConnectionConfig } from '../src/types/database.ts'
 import type { MongoEmitter } from '../src/types/events.ts'
 import type { MongoQueryEvent } from '../src/types/query.ts'
 
@@ -38,7 +39,8 @@ export function createEmitter() {
  */
 export function createTestDatabase(
   { cleanup }: Pick<TestContext, 'cleanup'>,
-  url: string = MONGO_URL
+  url: string = MONGO_URL,
+  config: Partial<ConnectionConfig> = {}
 ) {
   const queries: MongoQueryEvent[] = []
   const emitter: MongoEmitter = {
@@ -53,7 +55,7 @@ export function createTestDatabase(
     {
       connection: 'primary',
       connections: {
-        primary: { url, database: `lucid_mongo_${new ObjectId()}`, debug: true },
+        primary: { ...config, url, database: `lucid_mongo_${new ObjectId()}`, debug: true },
       },
     },
     emitter

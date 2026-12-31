@@ -69,9 +69,18 @@ export class SchemaCommands {
     )
   }
 
-  dropCollection(name: string) {
+  async dropCollection(name: string) {
+    /**
+     * Queryable Encryption uses other collections, dropped along with this one
+     */
+    const [info] = this.client.connection.encryption ? await this.listCollections(name) : []
+    const encryptedFields = info?.options?.encryptedFields
+
     return this.#run(name, 'dropCollection', {}, () =>
-      this.client.db.dropCollection(name, { ...this.#session })
+      this.client.db.dropCollection(name, {
+        ...(encryptedFields && { encryptedFields }),
+        ...this.#session,
+      })
     )
   }
 
@@ -311,6 +320,7 @@ export class SchemaBuilder {
 
     await this.#commands.createCollection(collection.name, {
       ...collection.collectionOptions,
+      ...(await this.#encryptedFields(collection)),
       ...(collection.hasSchemaChanges && {
         validator: { $jsonSchema: collection.compileSchema() },
       }),
@@ -320,6 +330,28 @@ export class SchemaBuilder {
 
     await this.#changeData(collection, false)
     await this.#createIndexes(collection)
+  }
+
+  async #encryptedFields({ name, encryptedFields }: CollectionBuilder) {
+    if (!encryptedFields.length) {
+      return {}
+    }
+
+    const { encryption } = this.#commands.client.connection
+    if (!encryption) {
+      throw new errors.E_ENCRYPTION_REQUIRED([`${name}.${encryptedFields[0].path}`])
+    }
+
+    const fields: Document[] = []
+    for (const { path, bsonType, equality, contention = 8, keyName } of encryptedFields) {
+      fields.push({
+        path,
+        bsonType,
+        keyId: await encryption.keyId(keyName ?? `${name}.${path}`),
+        ...(equality && { queries: { queryType: 'equality', contention } }),
+      })
+    }
+    return { encryptedFields: { fields } }
   }
 
   /**
