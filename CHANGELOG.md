@@ -1,3 +1,13 @@
+## [3.1.7](https://github.com/duyluonglc/lucid-mongo/compare/6377e9d...v3.1.7) (2027-01-01)
+
+
+### Bug Fixes
+
+* **validator:** the `unique` rule with an ignored key accepted values used by other documents, thanks to [@ptdev](https://github.com/ptdev) ([#225](https://github.com/duyluonglc/lucid-mongo/pull/225)), closes [#211](https://github.com/duyluonglc/lucid-mongo/issues/211)
+* **validator:** the ignored `_id` can be a custom value, or the string of an ObjectId
+
+
+
 ## [3.1.6](https://github.com/duyluonglc/lucid-mongo/compare/3.1.5...3.1.6) (2019-07-11)
 
 
