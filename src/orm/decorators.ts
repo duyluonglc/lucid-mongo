@@ -7,7 +7,7 @@ import { EmbeddedModel } from './embedded_model.ts'
 import type { ModelCore } from './model_core.ts'
 import { toObjectId } from './object_id.ts'
 import { MorphTo } from './relations/morph_to.ts'
-import { isPlainObject } from '../query/filter_builder.ts'
+import { isPlainObject, toNativeDate } from '../query/filter_builder.ts'
 import { HasManyThrough, ManyToMany } from './relations/through.ts'
 import { BelongsTo, HasMany, HasOne, MorphMany, MorphOne, ReferMany } from './relations/keyed.ts'
 import type {
@@ -57,13 +57,23 @@ const mapItems = (value: any, callback: (item: any) => unknown) =>
 
 const objectIdColumn: Partial<ColumnDefinition> = {
   cast: toObjectId,
+
+  /**
+   * Old documents may store the id as a string
+   */
+  consume: toObjectId,
   serialize: (value) => mapItems(value, (item) => item?.toString()),
   meta: { type: 'objectId' },
 }
 
 function toDateTime(value: unknown): unknown {
-  if (value instanceof Date) {
-    return DateTime.fromJSDate(value)
+  if (DateTime.isDateTime(value)) {
+    return value
+  }
+
+  const nativeDate = value instanceof Date ? value : toNativeDate(value)
+  if (nativeDate) {
+    return DateTime.fromJSDate(nativeDate)
   }
 
   if (typeof value === 'string') {

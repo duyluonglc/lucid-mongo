@@ -252,6 +252,75 @@ test.group('Relations | preload', () => {
   })
 })
 
+test.group('Relations | old data', () => {
+  class Author extends Model {
+    @column.objectId()
+    declare teamIds: ObjectId[]
+  }
+
+  class Team extends Model {
+    @hasMany(() => Author, { foreignKey: 'teamIds' })
+    declare authors: HasMany<typeof Author>
+  }
+
+  class Book extends Model {
+    @column()
+    declare authorId: string | null
+
+    @column.objectId()
+    declare editorId: ObjectId | null
+
+    @belongsTo(() => Author)
+    declare author: BelongsTo<typeof Author>
+
+    @belongsTo(() => Author, { foreignKey: 'editorId' })
+    declare editor: BelongsTo<typeof Author>
+  }
+
+  test('follow ids stored as strings', async ({ assert, cleanup }) => {
+    const { mongo } = setup({ cleanup })
+    const [an, binh] = await Author.createMany([{ name: 'An' }, { name: 'Binh' }])
+    await mongo.from('books').insertMany([
+      { name: 'a', author_id: an.id.toString(), editor_id: binh.id.toString() },
+      { name: 'b', author_id: 'unknown', editor_id: '' },
+      { name: 'c', author_id: null, editor_id: binh.id },
+    ])
+
+    const books = await Book.query().orderBy('name').preload('author').preload('editor')
+    assert.deepEqual(
+      books.map((book) => [book.author?.name ?? null, book.editor?.name ?? null]),
+      [
+        ['An', 'Binh'],
+        [null, null],
+        [null, 'Binh'],
+      ]
+    )
+    assert.isFalse(books[0].$isDirty)
+    assert.equal((await books[0].related('author').query().firstOrFail()).name, 'An')
+    assert.deepEqual(names(await Book.query().has('author')), ['a'])
+    assert.deepEqual(names(await Book.query().doesntHave('author').orderBy('name')), ['b', 'c'])
+    assert.notProperty((await Book.query().has('author'))[0].$extras, '__related_0_key')
+  })
+
+  test('group by a list of foreign keys', async ({ assert, cleanup }) => {
+    setup({ cleanup })
+    const [first, second] = await Team.createMany([{ name: 'first' }, { name: 'second' }])
+    await Author.createMany([
+      { name: 'An', teamIds: [first.id, second.id] },
+      { name: 'Binh', teamIds: [second.id] },
+    ])
+
+    const teams = await Team.query()
+      .orderBy('name')
+      .preload('authors', (query) => query.orderBy('name'))
+    assert.deepEqual(
+      teams.map((team) => names(team.authors)),
+      [['An'], ['An', 'Binh']]
+    )
+    assert.deepEqual(names(await Team.query().has('authors', '=', 2)), ['second'])
+  })
+})
+
 test.group('Relations | filter and count', () => {
   test('has and whereHas', async ({ assert, cleanup }) => {
     setup({ cleanup })

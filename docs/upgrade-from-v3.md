@@ -7,6 +7,40 @@ replacement. Your data can stay, if the models describe it. Back up the database
 
 Do these before running anything against an existing database.
 
+### The version of MongoDB
+
+Version 4 needs MongoDB 4.4, while many version 3 applications run on MongoDB 4.0 or older. The driver
+refuses to connect to them, so upgrade the server first. A dump of MongoDB 4.0 can be restored in
+MongoDB 8 with `mongodump` and `mongorestore`.
+
+You do not have to change everything at once. We ran the models of a version 3 application on MongoDB 8,
+and they read as many documents and related models as before. So you can:
+
+1. Restore the database in a recent MongoDB, and point the version 3 application to it. Its user needs
+   the `SCRAM-SHA-1` mechanism, given to `createUser`.
+2. Move the application to version 4, while both versions use the same database.
+
+Test the first step with your own application: we only tried to read with the models.
+
+### Declare every field
+
+Version 3 has no columns: a model has all the fields of its document. In version 4, a field without a
+column is in `$extras`. It is kept in the database, but it is not an attribute, and it is missing from
+the JSON.
+
+List the fields and the types found in a collection before you write its model:
+
+```ts
+const fields = await mongo
+  .pipeline('users')
+  .raw(
+    { $project: { field: { $objectToArray: '$$ROOT' } } },
+    { $unwind: '$field' },
+    { $group: { _id: '$field.k', types: { $addToSet: { $type: '$field.v' } }, count: { $sum: 1 } } },
+    { $sort: { _id: 1 } }
+  )
+```
+
 ### Collection and field names
 
 Version 3 stored attribute names exactly as you wrote them. Version 4 converts an attribute to snake
@@ -47,6 +81,17 @@ export default class User extends BaseModel {
 
 Timestamps are not added for you any more. Declare them as above.
 
+Dates have another format in the JSON: version 3 used UTC (`2024-01-31T10:00:00.000Z`), and version 4
+keeps the offset of the timezone (`2024-01-31T17:00:00.000+07:00`). It is the same time. To keep the old
+format for the clients that compare or parse the text:
+
+```ts
+import { DateTime } from 'luxon'
+
+const serialize = (value: DateTime | null) => value?.toUTC().toISO() ?? null
+// @column.dateTime({ columnName: 'created_at', autoCreate: true, serialize })
+```
+
 JSON keys are camel case by default. Use `serialized: 'snakeCase'` to keep the old API responses
 (this also changes pagination metadata keys).
 
@@ -56,8 +101,11 @@ Version 3 converted only the fields in `objectIDs` (by default `_id`). Ids assig
 were stored as ObjectId, but ids copied from a request may be strings.
 
 - ObjectId in the data: `@column.objectId()`.
-- Strings in the data: use `@column()`, or convert the data first. A relationship between an ObjectId
-  and a string matches nothing.
+- Strings in the data: `@belongsTo` still finds the related model, with `@column()` or
+  `@column.objectId()`. The other relationships do not, when the related documents store a string.
+- Both in the same field, which is common in old data: `@column.objectId()` reads all of them as
+  ObjectId. A condition only matches the ones stored as ObjectId, as in version 3, so convert the others.
+- An invalid id, like an empty string, no longer breaks the whole query.
 
 ```ts
 // Convert once
@@ -143,12 +191,25 @@ migrations only for new changes.
 Value objects are **not** operators any more. `where({ age: { $gte: 18 } })` looks for an age equal to
 that object and silently finds nothing. A `$or` key throws.
 
+`whereFilter` accepts the syntax of version 3. It converts the names and the values with the columns of
+the model, so ids can be strings and dates can come from moment:
+
+```ts
+await User.query().whereFilter({
+  $or: [{ _id: { $in: ids } }, { created_at: { $gte: date } }],
+})
+```
+
+It executes the operators, so check every value that comes from a request. Use `where` for the simple
+conditions. `whereRaw` does not convert anything: an id given as a string finds nothing.
+
 | v3 | v4 |
 | --- | --- |
 | `await User.where(...).fetch()` | `await User.query().where(...)` |
 | `User.all()` | `User.all()` |
 | `User.where('name', 'x')` | `User.query().where('name', 'x')` |
-| `where({ $or: [...] })`, `where({ age: { $gte: 18 } })` | `orWhere`, `where('age', '>=', 18)`, or `whereRaw` |
+| `where({ $or: [...] })`, `where({ age: { $gte: 18 } })` | `whereFilter` with the same object, or `orWhere` and `where('age', '>=', 18)` |
+| `where({ user_id: null })` on an ObjectId | finds the documents without a value. Version 3 found nothing |
 | `where('age').gt(18).lte(60)` | `where('age', '>', 18).where('age', '<=', 60)` |
 | `whereNull(f)` (field missing) | `whereFieldMissing`, `whereNull` also matches `null` |
 | `whereNotNull(f)` (field exists) | `whereNotNull` (not null) or `whereFieldExists` |
@@ -157,7 +218,7 @@ that object and silently finds nothing. A `$or` key throws.
 | `paginate(page, limit)` returning `{ data, total }` | `paginate(page, perPage)`, `toJSON()` is `{ meta, data }` |
 | `near({ center, sphere }).maxDistance(n)` | `whereNear` or `whereNearSphere(field, point, { max: n })` |
 | `count('position')`, `sum('salary', 'dept')` | a [pipeline](aggregation.md) with `group` |
-| `max('age')`, `count()` | `query().max('age')`, `query().count()` |
+| `max('age')`, `count()` | `query().max('age')`, `query().count()`. `count` and `sum` return 0 when nothing matches, instead of null |
 | `pluck('name')` | `query().pluck('name')` |
 | `ids()` | `query().pluck('id')` |
 | `pair(a, b)` | build it from `pluck` or the rows |
@@ -211,4 +272,11 @@ Relationship options are attribute names, not field names.
 | standalone use | not supported, AdonisJS 7 only |
 
 Passwords hashed with bcrypt by AdonisJS 4 (`$2a$`, `$2b$`) can be verified by the `bcrypt` driver of
-`@adonisjs/hash`.
+`@adonisjs/hash`, which needs the `bcrypt` package. The default `scrypt` driver rejects them, so use
+`hash.use('bcrypt')` in `withAuthFinder`.
+
+## Check the result
+
+This guide has been tested with a copy of the database of a real application: 10,000 documents in 27
+collections, from MongoDB 4.0. Do the same with yours before you switch. Restore a copy, fetch every
+collection with the new models, and compare `toJSON()` and the relationships with version 3.

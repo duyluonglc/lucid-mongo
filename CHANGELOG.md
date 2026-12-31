@@ -1,3 +1,20 @@
+## 4.0.0-beta.4 (unreleased)
+
+Fixes found by upgrading a copy of a real version 3 database.
+
+### Features
+
+* `whereFilter` accepts a MongoDB filter, and converts its names and values with the columns of the model
+* Dates of moment and dayjs are accepted
+
+### Bug Fixes
+
+* `belongsTo` finds the related model when the id is stored as a string, also with `has` and `withCount`
+* `hasMany` supports a foreign key that is a list of ids
+* `@column.objectId()` reads the ids stored as strings
+
+
+
 ## 4.0.0-beta.3 (2027-01-01)
 
 ### Features

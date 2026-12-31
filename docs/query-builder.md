@@ -75,6 +75,11 @@ query.whereExpr({ $gt: ['$spent', { $multiply: ['$budget', 2] }] })
 ```
 
 `whereRaw` uses the field names of the database, even on a model. Its values are not converted.
+`whereFilter` takes a MongoDB filter too, but it uses the names of the model and converts the values:
+
+```ts
+User.query().whereFilter({ $or: [{ id: { $in: ['64b7f0000000000000000001'] } }, { age: { $gte: 18 } }] })
+```
 
 ## Null and missing fields
 

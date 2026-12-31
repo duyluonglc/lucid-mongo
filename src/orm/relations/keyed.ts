@@ -50,7 +50,15 @@ export abstract class KeyedRelation<
   }
 
   filterFor(owners: ModelCore[]): Document {
-    const keys = uniqueKeys(owners.map((owner) => (owner as any)[this.localKey]))
+    const { $resolver } = this.relatedModel()
+
+    /**
+     * The values are converted by the column of the related model, so an id
+     * stored as a string finds its document
+     */
+    const keys = uniqueKeys(owners.map((owner) => (owner as any)[this.localKey])).map((key) =>
+      $resolver.value(this.foreignKey, key)
+    )
     return { [this.foreignColumn]: { $in: keys }, ...this.extraFilter() }
   }
 
@@ -72,8 +80,13 @@ export abstract class KeyedRelation<
     const groups = new Map<string, BaseModel[]>()
     const positions = new Map<BaseModel, number>()
     for (const [position, model] of models.entries()) {
-      const key = keyOf((model as any)[this.foreignKey])
-      groups.set(key, [...(groups.get(key) ?? []), model])
+      /**
+       * The foreign key may be a list of ids
+       */
+      for (const value of uniqueKeys([(model as any)[this.foreignKey]])) {
+        const key = keyOf(value)
+        groups.set(key, [...(groups.get(key) ?? []), model])
+      }
       positions.set(model, position)
     }
 
@@ -91,14 +104,41 @@ export abstract class KeyedRelation<
     }
   }
 
+  /**
+   * Field used to join the collections. An id stored as a string is converted
+   * first, in a temporary field.
+   */
+  #joinField(as: string): { field: string; before: Document[]; after: Document[] } {
+    const local = this.model.$getColumn(this.localKey)
+    const foreign = this.relatedModel().$getColumn(this.foreignKey)
+    const needsConversion =
+      foreign?.meta.type === 'objectId' &&
+      local?.meta.type !== 'objectId' &&
+      !this.localColumn.includes('.')
+
+    if (!needsConversion) {
+      return { field: this.localColumn, before: [], after: [] }
+    }
+
+    const field = `${as}_key`
+    const input = `$${this.localColumn}`
+    return {
+      field,
+      before: [{ $set: { [field]: { $convert: { input, to: 'objectId', onError: input } } } }],
+      after: [{ $unset: field }],
+    }
+  }
+
   lookup(as: string, pipeline: Document[]): Document[] {
     const extraFilter = this.extraFilter()
+    const { field, before, after } = this.#joinField(as)
 
     return [
+      ...before,
       {
         $lookup: {
           from: this.relatedModel().collection,
-          localField: this.localColumn,
+          localField: field,
           foreignField: this.foreignColumn,
           pipeline: [
             ...(Object.keys(extraFilter).length ? [{ $match: extraFilter }] : []),
@@ -107,6 +147,7 @@ export abstract class KeyedRelation<
           as,
         },
       },
+      ...after,
     ]
   }
 }

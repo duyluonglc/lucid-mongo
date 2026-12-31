@@ -11,9 +11,13 @@ import type { RelationOptions, RelationType } from '../../types/relations.ts'
 export type RelationCallback = (query: ModelQueryBuilder<any>) => void
 
 /**
- * Identifies a key, so that it can be used in a Map
+ * Identifies a key, so that it can be used in a Map. An ObjectId stored as a
+ * string is the same key.
  */
 export function keyOf(value: any): string {
+  if (typeof value === 'string' && /^[a-f\d]{24}$/i.test(value)) {
+    return `ObjectId:${value.toLowerCase()}`
+  }
   return value?._bsontype ? `${value._bsontype}:${value}` : `${typeof value}:${value}`
 }
 

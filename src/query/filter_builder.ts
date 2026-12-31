@@ -35,12 +35,23 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
 }
 
 /**
- * Converts luxon dates to native dates, since the driver would store them as
- * regular objects.
+ * Native date of the date libraries: luxon has "toJSDate", while moment and dayjs
+ * have "toDate"
+ */
+export function toNativeDate(value: any): Date | undefined {
+  const convert = value?.toJSDate ?? value?.toDate
+  const date = typeof convert === 'function' ? convert.call(value) : undefined
+  return date instanceof Date ? date : undefined
+}
+
+/**
+ * Converts the dates to native ones, since the driver would store them as regular
+ * objects.
  */
 export function toBsonValue(value: any): unknown {
-  if (typeof value?.toJSDate === 'function') {
-    return value.toJSDate()
+  const date = toNativeDate(value)
+  if (date) {
+    return date
   }
 
   if (Array.isArray(value)) {
@@ -112,6 +123,72 @@ export function mergeFilters(filters: Document[]): Document {
   }
 
   return merged
+}
+
+const VALUE_OPERATORS = ['$eq', '$ne', '$gt', '$gte', '$lt', '$lte']
+const LIST_OPERATORS = ['$in', '$nin', '$all']
+
+function isOperators(value: unknown): value is Document {
+  const keys = isPlainObject(value) ? Object.keys(value) : []
+  return keys.length > 0 && keys.every((key) => key.startsWith('$'))
+}
+
+/**
+ * Converts the operators applied to a field
+ */
+function convertOperators(path: string, operators: Document, resolver: FieldResolver): Document {
+  const convert = (value: unknown) => resolver.value(path, value)
+
+  return Object.fromEntries(
+    Object.entries(operators).map(([operator, value]) => {
+      if (LIST_OPERATORS.includes(operator) && Array.isArray(value)) {
+        return [operator, value.map(convert)]
+      }
+      if (VALUE_OPERATORS.includes(operator)) {
+        return [operator, convert(value)]
+      }
+      if (operator === '$not' && isOperators(value)) {
+        return [operator, convertOperators(path, value, resolver)]
+      }
+      if (operator === '$elemMatch') {
+        return [
+          operator,
+          isOperators(value)
+            ? convertOperators(path, value, resolver)
+            : convertFilter(value, resolver.nested(path)),
+        ]
+      }
+      return [operator, value]
+    })
+  )
+}
+
+/**
+ * Converts the names and the values of a MongoDB filter
+ */
+function convertFilter(filter: Document, resolver: FieldResolver): Document {
+  return Object.fromEntries(
+    Object.entries(filter).map(([key, value]) => {
+      if (['$and', '$or', '$nor'].includes(key) && Array.isArray(value)) {
+        return [key, value.map((item) => convertFilter(item, resolver))]
+      }
+      if (key.startsWith('$')) {
+        return [key, value]
+      }
+      if (value === undefined) {
+        throw new errors.E_INVALID_MONGO_QUERY([`The value of "${key}" is undefined`])
+      }
+
+      return [
+        resolver.field(key),
+        isOperators(value)
+          ? convertOperators(key, value, resolver)
+          : value instanceof RegExp
+            ? value
+            : resolver.value(key, value),
+      ]
+    })
+  )
 }
 
 /**
@@ -487,6 +564,24 @@ export class FilterBuilder extends Macroable {
 
   orWhereRaw(filter: Document): this {
     return this.addClause('or', filter)
+  }
+
+  /**
+   * Adds a MongoDB filter that uses the names of the model. Its values are
+   * converted like the ones of "where", so a string matches an ObjectId.
+   *
+   * The operators are executed. Never give it unvalidated user input.
+   */
+  whereFilter(filter: Document): this {
+    return this.addClause('and', convertFilter(filter, this.resolver))
+  }
+
+  andWhereFilter(filter: Document): this {
+    return this.whereFilter(filter)
+  }
+
+  orWhereFilter(filter: Document): this {
+    return this.addClause('or', convertFilter(filter, this.resolver))
   }
 
   /**

@@ -461,6 +461,29 @@ test.group('Model | queries', () => {
     })
   })
 
+  test('convert a MongoDB filter', ({ assert, cleanup }) => {
+    const { User } = setup({ cleanup })
+    const id = new ObjectId()
+    const query = User.query().whereFilter({
+      $or: [{ id: { $in: [id.toString()] } }, { teamId: { $ne: id.toString() }, age: { $gte: 1 } }],
+      createdAt: { $not: { $lt: '2024-01-01T00:00:00.000Z' } },
+      fullName: /an/i,
+      tags: { $exists: true, $all: ['a'] },
+      otherAddresses: { $elemMatch: { id: id.toString(), streetName: 'x' } },
+      $expr: { $eq: ['$a', '$b'] },
+    })
+
+    assert.deepEqual((query.toMQL() as any).filter, {
+      $or: [{ _id: { $in: [id] } }, { team_id: { $ne: id }, age: { $gte: 1 } }],
+      created_at: { $not: { $lt: new Date('2024-01-01T00:00:00.000Z') } },
+      full_name: /an/i,
+      tags: { $exists: true, $all: ['a'] },
+      other_addresses: { $elemMatch: { _id: id, street_name: 'x' } },
+      $expr: { $eq: ['$a', '$b'] },
+    })
+    assert.throws(() => User.query().whereFilter({ age: undefined }), /The value of "age"/)
+  })
+
   test('scopes, hooks and pagination', async ({ assert, cleanup }) => {
     const { User } = setup({ cleanup })
     await User.createManyQuietly([
@@ -569,6 +592,20 @@ test.group('Model | columns', () => {
     })
     assert.lengthOf(await Product.query().where('code', code.toString()), 1)
     assert.lengthOf(await Product.query().where('price', '>', '9'), 1)
+  })
+
+  test('accept the dates of other libraries', async ({ assert, cleanup }) => {
+    const { User } = setup({ cleanup })
+    const moment = { toDate: () => new Date(5) }
+    const user = await User.create({ createdAt: moment as any })
+    assert.equal(user.createdAt.toMillis(), 5)
+    assert.equal(await User.query().where('createdAt', '<=', moment).count(), 1)
+    assert.equal(
+      await User.query()
+        .whereFilter({ createdAt: { $gte: moment } })
+        .count(),
+      1
+    )
   })
 
   test('reject invalid dates', async ({ assert, cleanup }) => {
