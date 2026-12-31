@@ -71,9 +71,12 @@ class ValidatorRules {
        * If a ignore key and value is defined, then add a whereNot clause
        */
       if (ignoreKey && ignoreValue) {
-        if (ignoreKey === '_id') {
+        /**
+         * Custom ids, that are not an ObjectId, are compared as they are
+         */
+        if (ignoreKey === '_id' && /^[a-f\d]{24}$/i.test(ignoreValue)) {
           const { ObjectId } = require('mongodb')
-          whereConditions[ignoreKey] = { $ne: new ObjectId(ignoreValue) }
+          whereConditions[ignoreKey] = { $ne: new ObjectId(String(ignoreValue)) }
         } else {
           whereConditions[ignoreKey] = { $ne: ignoreValue }
         }
