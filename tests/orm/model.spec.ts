@@ -137,6 +137,7 @@ test.group('Model | persistence', () => {
     assert.isFalse(user.$isDirty)
     assert.instanceOf(user.id, ObjectId)
     assert.isTrue(DateTime.isDateTime(user.createdAt))
+    assert.isTrue(user.createdAt.equals(user.updatedAt))
 
     const document = await mongo.from('users').first()
     assert.properties(document, ['_id', 'full_name', 'tags', 'created_at', 'updated_at'])

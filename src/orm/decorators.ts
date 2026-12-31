@@ -93,8 +93,10 @@ function dateColumn(
       defineColumn(target, name, {
         cast: toDateTime,
         ...definition,
-        ...(autoCreate || autoUpdate ? { autoCreate: () => DateTime.local() } : {}),
-        ...(autoUpdate ? { autoUpdate: () => DateTime.local() } : {}),
+        ...(autoCreate || autoUpdate
+          ? { autoCreate: (now: Date) => DateTime.fromJSDate(now) }
+          : {}),
+        ...(autoUpdate ? { autoUpdate: (now: Date) => DateTime.fromJSDate(now) } : {}),
         ...options,
         meta: { type, ...options.meta },
       })

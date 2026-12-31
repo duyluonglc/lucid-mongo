@@ -627,11 +627,12 @@ export class BaseModel extends ModelCore {
     const Model = this.constructor as ModelClass
     this.$normalizeEmbedded()
 
+    const now = new Date()
     for (const [name, column] of Model.$columns) {
       if (column.isVersion) {
         this.$attributes[name] = 1
       } else if (column.autoCreate && !this.$attributes[name]) {
-        this.$attributes[name] = column.autoCreate()
+        this.$attributes[name] = column.autoCreate(now)
       }
     }
   }
@@ -656,10 +657,11 @@ export class BaseModel extends ModelCore {
 
   async $update() {
     const Model = this.constructor as ModelClass
+    const now = new Date()
 
     for (const [name, column] of Model.$columns) {
       if (column.autoUpdate) {
-        this.$attributes[name] = column.autoUpdate()
+        this.$attributes[name] = column.autoUpdate(now)
       }
     }
 

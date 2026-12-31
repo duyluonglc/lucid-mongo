@@ -88,8 +88,8 @@ export interface ColumnDefinition extends ColumnOptions {
    * too, unlike "prepare"
    */
   store?: (value: any, attribute: string, model?: ModelCore) => unknown
-  autoCreate?: () => unknown
-  autoUpdate?: () => unknown
+  autoCreate?: (now: Date) => unknown
+  autoUpdate?: (now: Date) => unknown
   isVersion?: boolean
 
   /**

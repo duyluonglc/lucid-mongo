@@ -12,6 +12,7 @@
     "!build/bin",
     "!build/scripts",
     "!build/tests",
+    "LICENSE.md",
     "THIRD_PARTY_NOTICES.md"
   ],
   "exports": {
